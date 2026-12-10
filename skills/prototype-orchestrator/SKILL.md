@@ -1,6 +1,6 @@
 ---
 name: prototype-orchestrator
-description: Runs the POC Prototype pipeline end to end for one client use case — gather the client's asks from Slack, Gmail, Drive and meeting notes, then BRD and HTML prototype (poc-solution-to-prototype) → G1 Prototype review → build the app with UnifyApps Headless (Nebula) → G2 Build verify → collaterals (demo script, demo video, deck) → G3 Collaterals. Three approval gates; nothing is written back to Orbit · POC Studio. Use when someone runs /poc-prototype:start or asks to resume a POC Prototype run.
+description: Runs the POC Prototype pipeline end to end for one client use case — gather the client's asks from Slack, Gmail, Drive and meeting notes, then the BRD → G1 BRD → the HTML prototype → G2 HTML → build the app with UnifyApps Headless (Nebula) → G3 Build → collaterals (demo script, demo video, deck) → G4 Collaterals. Four approval gates; nothing is written back to Orbit · POC Studio. Use when someone runs /poc-prototype:start or asks to resume a POC Prototype run.
 ---
 
 # POC Prototype orchestrator
@@ -10,17 +10,22 @@ yourself: each stage has its own skill. You call it, have the AI PM check it whe
 person at the gate, and hand the approved files to the next stage.
 
 ```
-Start → 0 Setup → 1 Prototype ─────────────→ G1 Prototype review → 2 Build (Nebula) ─→ G2 Build verify → 3 Collaterals → G3 Collaterals → Done
-                  (poc-solution-to-prototype:                       (platform-master,       (AI PM walk,     (poc-collateral-   (AI PM review)
-                   its own Gates A, B, C and                         Zen plan the person     test report,     studio: script,
-                   independent final check)                          approves, parallel      screenshots)     video, deck)
-                                                                     build + test)
+Start → 0 Setup → 1a BRD ──→ G1 BRD → 1b HTML prototype ──→ G2 HTML → 2 Build (Nebula) ──→ G3 Build → 3 Collaterals ──→ G4 Collaterals → Done
+                  (poc-solution-   (person)  (poc-solution-to-     (person)  (platform-master, Zen   (person)  (poc-collateral-   (person)
+                   to-prototype              prototype Phase 7,              plan the person          studio: script,
+                   Phases 0–6)               review loop, final              approves, parallel       video, deck;
+                                             check)                          build + test, AI PM      AI PM review)
+                                                                             walk)
+                  (inside stage 1 the skill's own Gates A, B, C are answered by the AI PM, not the person)
                   (changes after the build: 2c triages them; big ones update the prototype first)
 ```
 
-**The three pipeline gates (G1, G2, G3) are the person's.** Nothing moves to the next stage without their explicit
-approval. Inside Stage 1 the skill also keeps its own Gates A (problem), B (solution) and C (first journey): those are
-part of how the prototype is made and stay as the skill defines them.
+**The four gates (G1 BRD, G2 HTML, G3 Build, G4 Collaterals) are the person's**, the same four gates the Orbit UI will
+show. Nothing moves to the next stage without the person's explicit approval at its gate.
+
+**The skill's own Gates A (problem), B (solution) and C (first journey) do not stop for the person.** They are
+answered by the AI PM (see "Stage 1: the skill's own gates"), logged, and shown again in the G1 or G2 summary, so the
+person can still overrule them there.
 
 ## No write-back (test build)
 
@@ -78,7 +83,7 @@ optional `work_id` `<slug>` in AI PM requests (there is no POC ID).
 { "client": "Acme Foods", "use_case": "Order exceptions", "slug": "acme-foods-order-exceptions",
   "workspace": "<abs path>", "autopilot_flag": "<abs path>", "zen_planning_flag": "<abs path>",
   "connectors": { "slack": true, "gmail": true, "drive": true, "granola": false },
-  "stages": { "prototype": { "status": "pending" }, "build": { "status": "pending" },
+  "stages": { "brd": { "status": "pending" }, "html": { "status": "pending" }, "build": { "status": "pending" },
               "collaterals": { "status": "pending", "skip": [] } },
   "app": { "name": null, "solution_id": null, "preview_url": null, "published_url": null } }
 ```
@@ -111,8 +116,16 @@ never the AI PM's: sign-ins (never type a password), every `CONFIRM_REQUIRED (d_
 AskUserQuestion per id, with the id in the question), Zen's planning questions and plan approval (the Zen planning
 window), credentials, and anything irreversible.
 
-**Stage 1 runs without the autopilot flag.** `poc-solution-to-prototype` puts its own Gates A, B and C to the person
-and asks its intake round itself; leave those as the skill wrote them.
+**Stage 1: the skill's own gates.** `poc-solution-to-prototype` asks its **Phase 0 intake round** itself: that one
+question round goes to the person (run it before creating the autopilot flag). Then create the autopilot flag. From
+there, the skill's **Gate A · Problem**, **Gate B · Solution**, **Gate C · First journey** and its step-23 theme check
+("get a yes on primary, sidebar and AI colour") go to the AI PM in resolve mode, `stage: prototype`: the question is
+the gate's own question, the artifacts are the gate's compact page, its ticked checklists
+(`references/step-checklists.md`) and the working files (`raw-asks.md`, `glossary.md`, `decision-log.md`, `brd.md`,
+the hero journey). The AI PM's `DECIDE` is the confirmation the skill waits for (log it in `decision-log.md` as
+"AI PM, Gate X" with the reason); its `SEND_BACK` lines are reworked before going on; only its `ASK_HUMAN` reaches the
+person. The skill's "Unattended run → stop at Gate B" rule does not apply: the AI PM's decision counts as confirmed.
+At Gate C the skill's critique round still runs first.
 
 When you hand work to helper agents or background jobs and have nothing else to do, create
 `.poc-prototype/waiting` beside the autopilot flag and end the turn (you are told when each finishes); never poll in a
@@ -129,7 +142,7 @@ request_id: <slug>-<stage>-<n>
 workspace: <abs workspace path>
 work_id: <slug>
 mode: review | resolve
-stage: build | collaterals          # resolve may also use: prototype
+stage: build | collaterals          # resolve also: prototype (the skill's Gates A, B, C)
 round: 1 | 2 | 3
 owner: the person running POC Prototype
 audience: { who: <the buyer and the room, from 01-prototype/brd.md>, stakes: low }
@@ -154,17 +167,18 @@ states, interactions and the client's Orbit ES theme); the **Requirement Gatheri
 | `DECIDE` / `SEND_BACK` | Apply the answer / fix the defect in the stage, log it, continue. |
 | `INVALID_REQUEST` | Fix the named field and call again. |
 
-## The approval gate (G1, G2, G3)
+## The approval gate (G1, G2, G3, G4)
 
 Remove the autopilot flag, then:
 1. In a few lines: what the stage produced (send the files in the chat, with their saved paths), the check summary
-   (G1: the skill's final-check result and review-loop scores; G2 and G3: the AI PM gate summary from
+   (G1: the BRD's counts and the AI PM's Gate A and B decisions; G2: the skill's final-check result, review-loop
+   scores and the AI PM's Gate C decision; G3 and G4: the AI PM gate summary from
    `python3 "$R/lessons.py" gate <workspace> <stage>` — verdict, rounds, rulings, assumptions, anything open), and
    anything still failing.
-2. AskUserQuestion: **Approve and continue to <next stage>** (G3: **Approve and finish**) / **Request changes** (they
+2. AskUserQuestion: **Approve and continue to <next stage>** (G4: **Approve and finish**) / **Request changes** (they
    type the changes in "Other").
 3. **Approve** → `state.json` stage `approved`, log it, `python3 "$R/lessons.py" record <workspace> <stage> approved`
-   (G2 and G3), then start the next stage.
+   (G3 and G4), then start the next stage.
    **Changes** → log their words verbatim. If they are vague or can be read two ways, ask the AI PM in resolve mode
    ("Is this change request clear?", lens `change-clarity`, artifacts = their words and the current artifact) and,
    on `ASK_HUMAN`, ask its 1–3 questions in one AskUserQuestion call. Then rework only what was asked, check it again
@@ -191,25 +205,37 @@ Remove the autopilot flag, then:
    (`find ~/.claude/plugins -path '*poc-prototype*' -path '*ai-pm/scripts/lessons.py' -exec dirname {} \; | head -1`).
    Run `python3 "$R/lessons.py" init`; `pip install pyyaml` if `python3 -c "import yaml"` fails.
 6. Write `state.json` and the first lines of `context-log.md` (client, use case, date, connectors, "no Orbit
-   write-back"), create a task list (Prototype · G1 · Build · G2 · Collaterals · G3), tell the person in one or two
+   write-back"), create a task list (BRD · G1 · HTML prototype · G2 · Build · G3 · Collaterals · G4), tell the person in one or two
    lines what will happen, and start Stage 1.
 
-## 1 · Prototype (poc-solution-to-prototype)
+## 1a · BRD (poc-solution-to-prototype, Phases 0–6)
 
 - Call `poc-solution-to-prototype` with the client, the use case, the starting pointers from the arguments (where
   the asks live) and the working folder `<workspace>/01-prototype/` (every working file it names is created there;
-  its `build/` too).
-- It runs as written: Phase 0 intake (one question round), Phase 1 reads every linked Slack thread, Gmail thread,
-  Drive file and meeting note in full into `raw-asks.md`, then problem → Gate A → solution → Gate B → data and BRD →
-  prototype → Gate C → the rest of the screens → review loop → the independent final check by a separate agent.
-- **Its Phase 7 "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
+  its `build/` too). Tell it the run stops after Phase 6 for the BRD gate, then continues with Phase 7.
+- Phase 0 intake goes to the person (one question round); then the autopilot flag. Phase 1 reads every linked Slack
+  thread, Gmail thread, Drive file and meeting note in full into `raw-asks.md`; then the problem, **Gate A** (AI PM),
+  the solution and structure, **Gate B** (AI PM), data and behaviour, and the BRD (`brd.md`, structure from
+  `references/brd-template.md`).
+- **G1 · BRD.** Remove the autopilot flag. Send `brd.md` in the chat (as a file, or a doc where the session offers
+  one). Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
+  automations, agents, connectors), the AI PM's Gate A and Gate B decisions (one line each, with the reason), and the
+  open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
+  decision log first, then `brd.md`, then G1 again.
+
+## 1b · HTML prototype (poc-solution-to-prototype, Phase 7)
+
+- Create the autopilot flag. The skill continues from Phase 7 on the approved BRD: the client's Orbit ES theme
+  (step 23; the theme check goes to the AI PM), the hero journey, **Gate C** (critique round, then the AI PM), the
+  rest of the screens, the review loop, and the independent final check by a separate agent, until it is clean.
+- **Its "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
   `01-prototype/<slug>-prototype.html` and show it in the chat (as a file, or an artifact where the session offers
-  one); keep `brd.md` in the folder and send it in the chat. Nothing goes to Orbit.
-- **G1 · Prototype review.** Once the final check is clean: show the prototype and the BRD, the final-check result,
-  the review-loop scores per screen, the open assumptions (one line each) and the hero journey to click through.
+  one). Nothing goes to Orbit.
+- **G2 · HTML.** Remove the autopilot flag. Show the prototype, the hero journey to click through, the final-check
+  result, the review-loop scores per screen, the AI PM's Gate C decision and any open assumptions (one line each).
   Ask: **Approve the prototype and build it with UnifyApps Headless** / **Request changes**. Changes → the skill's
-  "When the person gives feedback later" (decision log first, then the build, then the final check again), then
-  G1 again.
+  "When the person gives feedback later" (decision log first, `brd.md` too when the change alters the scope, then the
+  build, then the final check again), then G2 again.
 
 ## 2 · Build with UnifyApps Headless (Nebula)
 
@@ -272,7 +298,7 @@ page tasks and ask the person whether to rebuild as text-to-code (finished work 
 connection, workflow, agent, data source, context graph item, governance control), run platform-master job
 **3 · Fallback** for it while the other tasks keep running. For its sign-in, remove the autopilot flag and ask the
 person to sign in in the browser it opens; a connection that needs credentials is created by the person. A page or
-other UI it cannot build stays with UnifyApps Headless and is shown at G2.
+other UI it cannot build stays with UnifyApps Headless and is shown at G3.
 
 **Test everything, fix, then publish.** When the build reports complete, do not publish yet. UnifyApps Headless tests
 the whole app with its own tools (`ua:app-verify`, `ua:app-test-author`), independent checks in parallel:
@@ -301,14 +327,14 @@ was not reviewed and why, and wait.
 table, the platform section (pointers, plan-review adjustments, fallback assets), the test counts (passed / fixed /
 still failing) and anything not built.
 
-**G2 · Build verify.** Show the build summary, the test summary and anything still failing, the AI PM gate summary
+**G3 · Build.** Show the build summary, the test summary and anything still failing, the AI PM gate summary
 and the walk's screenshots (`reviews/build-walk-<n>/shots/`), and ask the person to open the app and verify it.
-Ask: **Approve the app and make the collaterals** / **Request changes** (→ 2c, then G2 again). Records the person
+Ask: **Approve the app and make the collaterals** / **Request changes** (→ 2c, then G3 again). Records the person
 creates while verifying are kept.
 
 ## 2c · Changes after the build
 
-Every change asked once the app exists (at G2, during collaterals, or after the run):
+Every change asked once the app exists (at G3, during collaterals, or after the run):
 1. Log it verbatim; `lessons.py capture <workspace> build "<their words>"`. If unclear, the change-clarity check
    (as at the gate) first.
 2. **Triage** with the AI PM (resolve, `stage: build`, "Triage this change request", options `small` / `big` /
@@ -343,7 +369,7 @@ Every change asked once the app exists (at G2, during collaterals, or after the 
 - **The video stays local** in `out/`; skip any step that copies it to Google Drive or a shared drive.
 - Review: `stage: collaterals`, artifacts = everything in `out/` plus `blueprint.json` and `build/blueprint/`,
   upstream `02-build/build-summary.md` and `01-prototype/brd.md`.
-- **G3 · Collaterals.** Send the script PDF, the deck and the video in the chat with their paths, plus the AI PM gate
+- **G4 · Collaterals.** Send the script PDF, the deck and the video in the chat with their paths, plus the AI PM gate
   summary. Ask: **Approve and finish** / **Request changes** (app changes go through 2c). On approval: mark the run
   done, delete the autopilot, zen-planning and waiting flags, and give the person the final list — prototype, BRD,
   app links (preview and published), the three collaterals — with their paths.

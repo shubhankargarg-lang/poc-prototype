@@ -1,12 +1,12 @@
 # POC Prototype
 
 A Claude Code / Claude desktop plugin that runs a UnifyApps POC from the client's raw asks to a built app and its demo
-collaterals, with three approval gates:
+collaterals, with four approval gates (the same four as the Orbit UI):
 
-**Asks (Slack, Gmail, Drive, meeting notes) → BRD + HTML prototype → G1 Prototype review → UnifyApps Headless (Nebula)
-build → G2 Build verify → demo script, demo video, deck → G3 Collaterals**
+**Asks (Slack, Gmail, Drive, meeting notes) → BRD → G1 BRD → HTML prototype → G2 HTML → UnifyApps Headless (Nebula)
+build → G3 Build → demo script, demo video, deck → G4 Collaterals**
 
-An AI PM answers the stages' questions and reviews the build and the collaterals, so you are only asked at the gates
+An AI PM answers the stages' questions and reviews the build and the collaterals, and decides the skill's own problem, solution and first-journey checks, so you are only asked at the gates
 (and for Zen's build plan, sign-ins and confirmations). It runs on its own: it does not need POC Studio installed.
 **No Orbit write-back:** every file and decision stays in your local client folder and in the chat.
 
@@ -67,7 +67,7 @@ scripts/release.sh 1.8.0 "what changed"
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   marketplace (so the repo installs with /plugin marketplace add)
 commands/start.md                 /poc-prototype:start
-skills/prototype-orchestrator/    the pipeline: stages, the 3 gates, the build request, no write-back
+skills/prototype-orchestrator/    the pipeline: stages, the 4 gates, the build request, no write-back
 skills/poc-solution-to-prototype/ stage 1: asks → BRD → HTML prototype
 skills/platform-master/           stage 2: platform pointers, Zen plan review, browser fallback
 skills/poc-collateral-studio/     stage 3: demo script, video, deck (tools: poc-collateral-setup)

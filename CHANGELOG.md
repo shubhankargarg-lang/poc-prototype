@@ -1,5 +1,12 @@
 # POC Prototype — changelog
 
+## 2.1.0 · 10 Dec 2026
+- Four gates, matching the Orbit UI: **G1 BRD** → **G2 HTML** → **G3 Build** → **G4 Collaterals**.
+- Stage 1 split into 1a BRD (skill Phases 0–6) and 1b HTML prototype (Phase 7).
+- The skill's own Gates A (problem), B (solution), C (first journey) and its theme check are answered by the AI PM
+  (`stage: prototype`, resolve); each decision is shown at G1 or G2. The Phase 0 intake round still goes to the person.
+- Still no write-back.
+
 ## 2.0.0 · 10 Dec 2026
 - New `prototype-orchestrator`: Prototype → **G1 Prototype review** → build with UnifyApps Headless (Nebula) →
   **G2 Build verify** → collaterals (demo script, demo video, deck) → **G3 Collaterals**.
