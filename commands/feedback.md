@@ -12,10 +12,10 @@ orbit-writeback skill at that gate). A POC is optional: feedback about POC Proto
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v3.1.0**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v3.1.1**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="3.1.0"
+LOADED="3.1.1"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]

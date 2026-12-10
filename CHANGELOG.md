@@ -1,5 +1,9 @@
 # POC Prototype — changelog
 
+## 3.1.1 · 10 Dec 2026
+- Writes `pipeline: "poc_prototype"` on the POC row when that field exists (dropped silently if not), so the UI can
+  label the gates BRD · HTML · Build · Collaterals later. `docs/orbit-ui-changes.md` lists the small display changes.
+
 ## 3.1.0 · 10 Dec 2026
 - **No Orbit UI change needed:** the write-back uses only POC Studio's existing values. G1's BRD is written as
   `type requirements` (name "BRD") and G2's prototype as `type design_system` (name "HTML prototype", `.html`), in

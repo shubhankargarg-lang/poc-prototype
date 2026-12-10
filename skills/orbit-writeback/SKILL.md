@@ -69,7 +69,10 @@ The POC ID is mandatory (the start command will not run without it). Verify it e
   every name and email field you write** (`created_by`, `actor_name`, `actor_email`), for AI and person actions
   alike; `actor_type` still says `ai` or `person`. If the record has no owner name or email, ask the person once.
 - Then POC (update) `status: "running"`, `last_activity: "Gathering the asks from Slack, Gmail, Drive and meetings"`,
-  `last_activity_at` (with `expectedVersion`, as "How to write" says). No other key: the stage moves with M1 · G1.
+  `last_activity_at` (with `expectedVersion`, as "How to write" says). The stage moves with M1 · G1.
+- **Pipeline flag (optional, for the UI's labels):** in a separate POC update, send `pipeline: "poc_prototype"`. If
+  Orbit refuses it (the field does not exist yet), drop it silently and never send it again in this run
+  (`state.json` → `orbit.pipeline_field: false`). Nothing else depends on it.
 
 ### 3. Run state you keep
 In the workspace `state.json`, under `orbit`:
