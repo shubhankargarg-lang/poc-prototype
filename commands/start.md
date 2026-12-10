@@ -1,5 +1,5 @@
 ---
-description: Start a POC from a client's raw asks to a BRD and a working HTML prototype (no Orbit write-back)
+description: Run a POC from the client's raw asks to a prototype, a built UnifyApps app and its demo collaterals — 3 gates, no Orbit write-back
 argument-hint: <Client> | <Where the asks live: Slack thread, email, meeting, files>
 ---
 
@@ -9,10 +9,10 @@ The arguments are `<Client> | <Where the asks live>`. Both are optional; anythin
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v1.7.0**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v2.0.0**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="1.7.0"
+LOADED="2.0.0"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]
@@ -43,17 +43,18 @@ Then act on the last line it printed:
 - **`UPDATE_FAILED` or `UPDATE_CHECK_FAILED`** → do not block the run. Say in one line which version you are running
   on and that the update check could not run, then carry on.
 
-## Step 1 — run the skill
+## Step 1 — run the pipeline
 
-Load the `poc-solution-to-prototype` skill (Skill tool: `poc-prototype:poc-solution-to-prototype`) and follow it from
-Phase 0 · Intake, using the arguments above as the starting pointers.
+Load the `prototype-orchestrator` skill (Skill tool: `poc-prototype:prototype-orchestrator`) and follow it from
+**0 · Setup**, with the arguments above as the client and the starting pointers. If a workspace for this client and
+use case already exists, it resumes from there.
 
-## Where the work lives (test build — no write-back)
+The pipeline: gather the asks from Slack, Gmail, Drive and meeting notes → BRD and HTML prototype →
+**G1 Prototype review** → build with UnifyApps Headless (Nebula) → **G2 Build verify** → demo script, demo video and
+deck → **G3 Collaterals**.
 
-- **No Orbit write-back.** Do not write rows, documents or files to Orbit (orbit.uat.unifyapps.com) or any other
-  system of record. Nothing is pushed anywhere outside this chat.
-- Keep every working file (`raw-asks.md`, `glossary.md`, `decision-log.md`, `brd.md`, `data-pack.json`, the
-  prototype) in the local workspace, and show results in the Claude chat: send the BRD and the prototype to the
-  person in the chat (as files, or as artifacts where the session offers them) at each gate.
-- Reading from connectors (Slack, Gmail, Drive, meeting notes) to gather the asks is fine; sending messages or
-  posting anywhere still needs the person's yes.
+## No write-back (test build)
+
+Nothing is written to Orbit · POC Studio and nothing is uploaded to Drive. Every file and decision stays in the local
+client folder and in this chat. The person's Slack, Gmail, Drive and Calendar are read-only. The only thing created
+outside the folder is the app itself, built and published on Orbit UAT by UnifyApps Headless.

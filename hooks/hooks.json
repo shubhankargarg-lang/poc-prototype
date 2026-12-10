@@ -1,0 +1,12 @@
+{
+  "description": "POC Prototype: while a stage runs, route clarification questions to the AI PM instead of the person (no Orbit write-back, no Slack nudges)",
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "AskUserQuestion",
+        "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/route-questions.sh\"" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/autopilot-stop.sh\"" } ] }
+    ]
+  }
+}

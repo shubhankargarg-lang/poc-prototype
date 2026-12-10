@@ -1,10 +1,21 @@
 # POC Prototype
 
-A Claude Code / Claude desktop plugin that takes a client's raw asks to a detailed BRD and a working,
-presenter-ready HTML prototype on the client's own Orbit ES theme, with three human review gates.
+A Claude Code / Claude desktop plugin that runs a UnifyApps POC from the client's raw asks to a built app and its demo
+collaterals, with three approval gates:
 
-Wraps the `poc-solution-to-prototype` skill (v1.7.0). **Test build: no Orbit write-back.** Everything stays in the
-Claude chat and the local workspace.
+**Asks (Slack, Gmail, Drive, meeting notes) → BRD + HTML prototype → G1 Prototype review → UnifyApps Headless (Nebula)
+build → G2 Build verify → demo script, demo video, deck → G3 Collaterals**
+
+An AI PM answers the stages' questions and reviews the build and the collaterals, so you are only asked at the gates
+(and for Zen's build plan, sign-ins and confirmations). It runs on its own: it does not need POC Studio installed.
+**No Orbit write-back:** every file and decision stays in your local client folder and in the chat.
+
+## Needs
+
+- **UnifyApps Headless** (`ua` plugin) installed, for the build stage.
+- Connectors are optional but make the first stage much better: Slack, Gmail, Google Drive, Granola.
+- Python 3 and Node. The collateral tools (ffmpeg, LibreOffice, Playwright, voice model…) install themselves on first
+  run on a Mac, without admin rights.
 
 ## Install (for testers)
 
@@ -56,6 +67,12 @@ scripts/release.sh 1.8.0 "what changed"
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   marketplace (so the repo installs with /plugin marketplace add)
 commands/start.md                 /poc-prototype:start
-skills/poc-solution-to-prototype/ the skill: SKILL.md, references/, scripts/, assets/, templates/
+skills/prototype-orchestrator/    the pipeline: stages, the 3 gates, the build request, no write-back
+skills/poc-solution-to-prototype/ stage 1: asks → BRD → HTML prototype
+skills/platform-master/           stage 2: platform pointers, Zen plan review, browser fallback
+skills/poc-collateral-studio/     stage 3: demo script, video, deck (tools: poc-collateral-setup)
+skills/ai-pm/ + agents/ai-pm.md   answers stage questions, reviews the build and the collaterals
+hooks/                            routes stage questions to the AI PM while a stage runs
+lessons/, references/             AI PM seed lessons, shared writing rules
 scripts/release.sh                version bump + push
 ```

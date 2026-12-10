@@ -1,10 +1,17 @@
 {
   "name": "poc-prototype",
-  "version": "1.7.0",
-  "description": "Take a client's raw asks to a detailed BRD and a working, presenter-ready HTML prototype on the client's Orbit ES design system, with three review gates. Everything stays in the Claude chat; no Orbit write-back.",
+  "version": "2.0.0",
+  "description": "Client raw asks (Slack, Gmail, Drive, meeting notes) \u2192 BRD and HTML prototype \u2192 G1 \u2192 UnifyApps Headless (Nebula) build \u2192 G2 \u2192 demo collaterals (script, video, deck) \u2192 G3. Standalone; no Orbit write-back.",
   "author": {
     "name": "UnifyApps Solutions"
   },
   "repository": "https://github.com/shubhankargarg-lang/poc-prototype",
-  "keywords": ["unifyapps", "poc", "prototype", "brd", "orbit-es", "design-system"]
+  "keywords": [
+    "unifyapps",
+    "poc",
+    "prototype",
+    "brd",
+    "unifyapps-headless",
+    "collateral"
+  ]
 }
