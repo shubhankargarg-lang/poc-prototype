@@ -72,8 +72,8 @@ below through this mapping:
 | Integration Spec, connector discovery | not in this plugin: skip those checks |
 | Orbit write-back, Observability rows, POC ID, feedback tickets, one-off asset runs | not in this plugin: skip them; `work_id` is the slug |
 
-**`stage: prototype` (resolve only)** is the skill `poc-solution-to-prototype`'s own Gates A (problem), B (solution)
-and C (first journey) and its theme check, which you answer instead of the person. Decide as a demanding POC owner
+**`stage: prototype` (resolve only)** is the skill `poc-solution-to-prototype`'s own Gates B (solution) and C (first
+journey) and its theme check (Gate A goes to the person), which you answer instead of the person. Decide as a demanding POC owner
 would: check the gate's ticked checklists and the work against the client's own words in `raw-asks.md` and
 `decision-log.md`; `DECIDE` with the option and a one-line reason when it holds, `SEND_BACK` with fix lines when a
 checklist item is unticked or the work drifts from the asks, `ASK_HUMAN` only for what the person alone can know

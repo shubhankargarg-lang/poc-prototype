@@ -9,10 +9,10 @@ The arguments are `<Client> | <Where the asks live>`. Both are optional; anythin
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v2.1.0**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v2.2.0**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="2.1.0"
+LOADED="2.2.0"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]

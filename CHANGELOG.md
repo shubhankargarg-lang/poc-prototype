@@ -1,5 +1,8 @@
 # POC Prototype — changelog
 
+## 2.2.0 · 10 Dec 2026
+- The skill's Gate A (problem) is asked to the person in the chat again; Gates B and C stay with the AI PM.
+
 ## 2.1.0 · 10 Dec 2026
 - Four gates, matching the Orbit UI: **G1 BRD** → **G2 HTML** → **G3 Build** → **G4 Collaterals**.
 - Stage 1 split into 1a BRD (skill Phases 0–6) and 1b HTML prototype (Phase 7).

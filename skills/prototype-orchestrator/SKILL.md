@@ -16,16 +16,16 @@ Start → 0 Setup → 1a BRD ──→ G1 BRD → 1b HTML prototype ──→ G2
                    Phases 0–6)               review loop, final              approves, parallel       video, deck;
                                              check)                          build + test, AI PM      AI PM review)
                                                                              walk)
-                  (inside stage 1 the skill's own Gates A, B, C are answered by the AI PM, not the person)
+                  (inside stage 1: Gate A goes to the person in the chat; Gates B and C are answered by the AI PM)
                   (changes after the build: 2c triages them; big ones update the prototype first)
 ```
 
 **The four gates (G1 BRD, G2 HTML, G3 Build, G4 Collaterals) are the person's**, the same four gates the Orbit UI will
 show. Nothing moves to the next stage without the person's explicit approval at its gate.
 
-**The skill's own Gates A (problem), B (solution) and C (first journey) do not stop for the person.** They are
-answered by the AI PM (see "Stage 1: the skill's own gates"), logged, and shown again in the G1 or G2 summary, so the
-person can still overrule them there.
+**Inside Stage 1, the skill's own Gate A (problem) is asked to the person in the chat**, as the skill defines it.
+**Its Gates B (solution) and C (first journey) do not stop for the person:** the AI PM answers them (see "Stage 1: the
+skill's own gates"), and each decision is shown again in the G1 or G2 summary, so the person can still overrule it.
 
 ## No write-back (test build)
 
@@ -116,14 +116,14 @@ never the AI PM's: sign-ins (never type a password), every `CONFIRM_REQUIRED (d_
 AskUserQuestion per id, with the id in the question), Zen's planning questions and plan approval (the Zen planning
 window), credentials, and anything irreversible.
 
-**Stage 1: the skill's own gates.** `poc-solution-to-prototype` asks its **Phase 0 intake round** itself: that one
-question round goes to the person (run it before creating the autopilot flag). Then create the autopilot flag. From
-there, the skill's **Gate A · Problem**, **Gate B · Solution**, **Gate C · First journey** and its step-23 theme check
+**Stage 1: the skill's own gates.** `poc-solution-to-prototype` asks its **Phase 0 intake round** and its
+**Gate A · Problem** itself, in the chat: both go to the person (the autopilot flag is created only after Gate A is
+answered). From there, the skill's **Gate B · Solution**, **Gate C · First journey** and its step-23 theme check
 ("get a yes on primary, sidebar and AI colour") go to the AI PM in resolve mode, `stage: prototype`: the question is
 the gate's own question, the artifacts are the gate's compact page, its ticked checklists
 (`references/step-checklists.md`) and the working files (`raw-asks.md`, `glossary.md`, `decision-log.md`, `brd.md`,
 the hero journey). The AI PM's `DECIDE` is the confirmation the skill waits for (log it in `decision-log.md` as
-"AI PM, Gate X" with the reason); its `SEND_BACK` lines are reworked before going on; only its `ASK_HUMAN` reaches the
+"AI PM, Gate B" / "AI PM, Gate C" with the reason); its `SEND_BACK` lines are reworked before going on; only its `ASK_HUMAN` reaches the
 person. The skill's "Unattended run → stop at Gate B" rule does not apply: the AI PM's decision counts as confirmed.
 At Gate C the skill's critique round still runs first.
 
@@ -142,7 +142,7 @@ request_id: <slug>-<stage>-<n>
 workspace: <abs workspace path>
 work_id: <slug>
 mode: review | resolve
-stage: build | collaterals          # resolve also: prototype (the skill's Gates A, B, C)
+stage: build | collaterals          # resolve also: prototype (the skill's Gates B and C)
 round: 1 | 2 | 3
 owner: the person running POC Prototype
 audience: { who: <the buyer and the room, from 01-prototype/brd.md>, stakes: low }
@@ -171,7 +171,7 @@ states, interactions and the client's Orbit ES theme); the **Requirement Gatheri
 
 Remove the autopilot flag, then:
 1. In a few lines: what the stage produced (send the files in the chat, with their saved paths), the check summary
-   (G1: the BRD's counts and the AI PM's Gate A and B decisions; G2: the skill's final-check result, review-loop
+   (G1: the BRD's counts, the person's Gate A answer and the AI PM's Gate B decision; G2: the skill's final-check result, review-loop
    scores and the AI PM's Gate C decision; G3 and G4: the AI PM gate summary from
    `python3 "$R/lessons.py" gate <workspace> <stage>` — verdict, rounds, rulings, assumptions, anything open), and
    anything still failing.
@@ -213,13 +213,13 @@ Remove the autopilot flag, then:
 - Call `poc-solution-to-prototype` with the client, the use case, the starting pointers from the arguments (where
   the asks live) and the working folder `<workspace>/01-prototype/` (every working file it names is created there;
   its `build/` too). Tell it the run stops after Phase 6 for the BRD gate, then continues with Phase 7.
-- Phase 0 intake goes to the person (one question round); then the autopilot flag. Phase 1 reads every linked Slack
-  thread, Gmail thread, Drive file and meeting note in full into `raw-asks.md`; then the problem, **Gate A** (AI PM),
-  the solution and structure, **Gate B** (AI PM), data and behaviour, and the BRD (`brd.md`, structure from
+- Phase 0 intake goes to the person (one question round). Phase 1 reads every linked Slack thread, Gmail thread,
+  Drive file and meeting note in full into `raw-asks.md`; then the problem and **Gate A** (the person, in the chat).
+  Then create the autopilot flag: the solution and structure, **Gate B** (AI PM), data and behaviour, and the BRD (`brd.md`, structure from
   `references/brd-template.md`).
 - **G1 · BRD.** Remove the autopilot flag. Send `brd.md` in the chat (as a file, or a doc where the session offers
   one). Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
-  automations, agents, connectors), the AI PM's Gate A and Gate B decisions (one line each, with the reason), and the
+  automations, agents, connectors), the Gate A answer and the AI PM's Gate B decision (one line, with the reason), and the
   open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
   decision log first, then `brd.md`, then G1 again.
 
