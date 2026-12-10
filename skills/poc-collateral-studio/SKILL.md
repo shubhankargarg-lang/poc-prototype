@@ -57,9 +57,10 @@ runs short, stop.
 
 This copy runs inside the **POC Prototype** plugin (Stage 3). The scoping document is `01-prototype/brd.md` (its hero
 journey and talk track are the demo storyline); the Requirement Gathering document is `01-prototype/raw-asks.md`; the
-build summary is `02-build/build-summary.md`; the Orbit session is `~/.local/poc-prototype/auth/orbit.json`. There is
-no POC ID, no Orbit write-back and no Google Drive upload: every output stays in `03-collaterals/<slug>-collateral/out/`
-and is shown to the person in the chat.
+build summary is `02-build/build-summary.md`; the Orbit session is `~/.local/poc-prototype/auth/orbit.json`. Every output
+stays in `03-collaterals/<slug>-collateral/out/` and is shown in the chat; at G4 the orchestrator's `orbit-writeback`
+uploads the script and deck to Orbit and puts the video on the company Google Drive. You do not upload anything
+yourself.
 
 ## Phase 0: Decide the brief yourself (no intake questions)
 

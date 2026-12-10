@@ -44,7 +44,7 @@ the **design system** are both the approved prototype `01-prototype/<slug>-proto
 theme, agent entry; a map screen is any screen drawing a `PocMap`); the seed data is `01-prototype/data-pack.json`;
 the build folder is `02-build/`. There is **no Integration Spec and no connector discovery**: skip every check that
 reads `01c-integration/`, and take model choices from what UnifyApps Headless recommends. There are no one-off
-commands and no Orbit write-back (no M4a/M4b activities): just log to `02-build/`.
+commands. The orchestrator writes the Orbit activities (M4a, M4b) through `orbit-writeback`; you only log to `02-build/`.
 
 ## 1 · Pointers (before `/ua:plan`)
 

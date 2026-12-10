@@ -1,7 +1,7 @@
 {
   "name": "poc-prototype",
-  "version": "2.3.0",
-  "description": "Client raw asks (Slack, Gmail, Drive, meeting notes) \u2192 BRD \u2192 G1 \u2192 HTML prototype \u2192 G2 \u2192 UnifyApps Headless (Nebula) build \u2192 G3 \u2192 demo collaterals (script, video, deck) \u2192 G4. Standalone; no Orbit write-back.",
+  "version": "3.0.0",
+  "description": "Client raw asks (Slack, Gmail, Drive, meeting notes) \u2192 G1 BRD \u2192 G2 HTML prototype \u2192 G3 UnifyApps Headless (Nebula) build \u2192 G4 demo collaterals (script, video, deck), every gate written back to Orbit \u00b7 POC Studio with Observability rows; /feedback tickets.",
   "author": {
     "name": "UnifyApps Solutions"
   },

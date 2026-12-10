@@ -70,7 +70,8 @@ below through this mapping:
 | Stage 4 / 4b / 4c, `04-build/` | Stage 2 / 2b / 2c, `02-build/` |
 | Stage 5, `05-collaterals/` | Stage 3, `03-collaterals/` |
 | Integration Spec, connector discovery | not in this plugin: skip those checks |
-| Orbit write-back, Observability rows, POC ID, feedback tickets, one-off asset runs | not in this plugin: skip them; `work_id` is the slug |
+| Orbit write-back, Observability rows, feedback tickets | done by this plugin's `orbit-writeback` skill, never by you; `work_id` is the POC ID |
+| Sonic mode, one-off asset runs | not in this plugin |
 
 **`stage: prototype` (resolve only)** is a question `poc-solution-to-prototype` raises between its own gates. Its
 Gates A, B and C, and its theme check, are the person's: never answer those.

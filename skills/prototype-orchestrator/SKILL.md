@@ -1,6 +1,6 @@
 ---
 name: prototype-orchestrator
-description: Runs the POC Prototype pipeline end to end for one client use case — gather the client's asks from Slack, Gmail, Drive and meeting notes, then the BRD → G1 BRD → the HTML prototype → G2 HTML → build the app with UnifyApps Headless (Nebula) → G3 Build → collaterals (demo script, demo video, deck) → G4 Collaterals. Four approval gates; nothing is written back to Orbit · POC Studio. Use when someone runs /poc-prototype:start or asks to resume a POC Prototype run.
+description: Runs the POC Prototype pipeline end to end for one client use case — gather the client's asks from Slack, Gmail, Drive and meeting notes, then the BRD → G1 BRD → the HTML prototype → G2 HTML → build the app with UnifyApps Headless (Nebula) → G3 Build → collaterals (demo script, demo video, deck) → G4 Collaterals. Four approval gates, each mirrored to Orbit · POC Studio (documents, activities, iterations, POC row, Observability rows with session logs) by the orbit-writeback skill; the demo video goes to the company Google Drive. Use when someone runs /poc-prototype:start or asks to resume a POC Prototype run.
 ---
 
 # POC Prototype orchestrator
@@ -27,17 +27,37 @@ show. Nothing moves to the next stage without the person's explicit approval at 
 the chat**, as the skill defines them. So a run asks the person at A → B → G1 → C → G2 → G3 → G4 (Gate C is the first
 journey of the prototype, inside the HTML stage).
 
-## No write-back (test build)
+## Orbit write-back at each gate
 
-- **Nothing is written to Orbit · POC Studio**: no POC, Document, Activity, Iteration or Observability rows, no
-  uploads, no Slack notification through Orbit, and no POC ID is needed. There is no `orbit-writeback` skill in this
-  plugin; ignore any line in a called skill that asks for one.
-- **Every file and every decision stays in the local workspace and in this chat.** Each gate shows its files in the
-  chat (sent as files, or as artifacts where the session offers them) with their saved paths.
-- The demo video stays in `03-collaterals/`; it is **not** copied to any Google Drive.
-- The person's Slack, Gmail, Drive and Calendar are **read-only**: nothing is posted, sent, uploaded or deleted there.
-- The one place work goes outside the folder is the app itself: Stage 2 builds and publishes it on
-  `https://orbit.uat.unifyapps.com` through UnifyApps Headless. That is the build, not a write-back.
+Every gate is mirrored to **Orbit · POC Studio** by the `orbit-writeback` skill (Skill tool:
+`poc-prototype:orbit-writeback`), exactly as POC Studio does it: the same objects, fields, ids, order, retries and
+checks, on the four gates of this plugin. Its table "The plugin's gates → Orbit moments" is the reference. Write
+**before** putting a gate to the person (posting) and **right after** their answer (decision), except G4, which is
+written only once the collaterals are approved.
+
+| In the run | Orbit moment (orbit-writeback) |
+|---|---|
+| Setup, the POC ID verified | **Setup** — POC `pipeline: poc_prototype`, stage `2_research_assess` |
+| BRD done, before G1 | **M1 · G1** — the BRD `.docx` + the client sources as inputs |
+| HTML prototype done and checked, before G2 | **M1 · G2** — the prototype `.html` |
+| App published, before G3 | **M1 · G3** — the app (preview link), `solution_id` |
+| The person approves G1 / G2 / G3 | **M2** (confirmed in Orbit before the next stage starts), then **M2c** |
+| The person approves G4 | **M1 · G4** — script PDF, deck, video on Google Drive; demo-ready; then **M2c** |
+| The person asks for changes at a gate (their words verbatim) | **M3** |
+| The reworked document is ready, before re-gating | **M5** |
+| UnifyApps Headless starts / the Zen plan approved / an asset built by fallback | **M4** / **M4a** / **M4b** |
+| Run blocked (sign-in, tools, missing input) / stopped / resumed | **M6** |
+| Any logged skill run returns, and your own work at each gate approval, stop and end | **M7** (Observability row + session log) |
+
+`slack_notification: true` is sent only by M1 and M5. If a write fails three times, tell the person in one line and
+carry on; the run never stops because Orbit is unreachable, except at the start (the POC ID must be verified) and when
+an approval cannot be confirmed (orbit-writeback M2).
+
+- The skill's own Gates A, B and C are not Orbit gates: nothing is written for them.
+- The person's Slack, Gmail, Drive and Calendar are **read-only**. The only writes outside the local folder are the
+  Orbit write-back (uploads and rows, and Orbit's own Slack notification and owner nudge), the demo video plus the
+  small sync-check file copied through Drive for desktop into the company shared drive `POC Studio Video Library`
+  (or, on the fallback route, the person's `POC Studio` Drive folder), and the app UnifyApps Headless builds.
 
 ## The skills you call
 
@@ -51,6 +71,7 @@ from another plugin, such as POC Studio).
 | 2 Build, platform knowledge | `platform-master` (pointers, Zen question review, Zen plan review, browser fallback) |
 | 3 Collaterals | `poc-collateral-studio` (tools: `poc-collateral-setup`) |
 | Questions during a stage; reviews of the build and the collaterals | `ai-pm`, run by the `ai-pm` agent |
+| Every gate: Orbit write-back, the video on Drive, Observability rows | `orbit-writeback` |
 
 ## The workspace
 
@@ -74,13 +95,19 @@ from another plugin, such as POC Studio).
   reviews/                                AI PM requests, verdicts and log.md
 ```
 
-`<client-slug>` and `<usecase-slug>` are the names in lower case with hyphens; `<slug>` is both joined. Use the
-optional `work_id` `<slug>` in AI PM requests (there is no POC ID).
+`<client-slug>` and `<usecase-slug>` are the names in lower case with hyphens; `<slug>` is both joined. The **POC
+ID** is the `work_id` in every AI PM request and appears in `state.json`, the first line of `context-log.md`, the BRD's
+title block and `02-build/build-summary.md`.
 
 `state.json`:
 
 ```json
 { "client": "Acme Foods", "use_case": "Order exceptions", "slug": "acme-foods-order-exceptions",
+  "poc_id": "POC-acme-20261210",
+  "orbit": { "poc_id": "POC-acme-20261210", "poc_record_id": "<id>", "owner": { "name": "…", "email": "…" },
+             "documents": {}, "open_iterations": [], "failed_writes": [], "confirmed": [] },
+  "observability": { "run_group": "GRP-…", "sequence": 0, "runs": {}, "ledger": "<abs .poc-prototype folder>" },
+  "video_route": { "ok": true, "route": "shared_drive", "root": "<local shared drive folder>" },
   "workspace": "<abs path>", "autopilot_flag": "<abs path>", "zen_planning_flag": "<abs path>",
   "connectors": { "slack": true, "gmail": true, "drive": true, "granola": false },
   "stages": { "brd": { "status": "pending" }, "html": { "status": "pending" }, "build": { "status": "pending" },
@@ -94,8 +121,10 @@ who answered it, verdict, gate result, the person's feedback verbatim); write ea
 
 ## Resuming
 
-If `<workspace>/state.json` exists, read it and the last 40 lines of `context-log.md`, tell the person in one line
-where the run stands, and continue from the first stage that is not `approved`. Inside Stage 1, the skill resumes
+If `<workspace>/state.json` exists (with the same POC ID), read it and the last 40 lines of `context-log.md`, tell
+the person in one line where the run stands, **run the orbit-writeback skill's Reconcile check** (so any approval or
+version that never reached Orbit is written now), write M6 (resumed) and the "POC resumed" Observability row, and
+continue from the first stage that is not `approved`. Inside Stage 1, the skill resumes
 from its own working files (`raw-asks.md`, `decision-log.md`, `brd.md`, the build). Never redo an approved stage
 unless the person asks.
 
@@ -172,18 +201,27 @@ Remove the autopilot flag, then:
 2. AskUserQuestion: **Approve and continue to <next stage>** (G4: **Approve and finish**) / **Request changes** (they
    type the changes in "Other").
 3. **Approve** → `state.json` stage `approved`, log it, `python3 "$R/lessons.py" record <workspace> <stage> approved`
-   (G3 and G4), then start the next stage.
-   **Changes** → log their words verbatim. If they are vague or can be read two ways, ask the AI PM in resolve mode
+   (G3 and G4), write your own "Orchestrator · G<n>" Observability row, send any pending Observability rows and run
+   the check against Orbit (orbit-writeback M7), run the Orbit approval write (**M2**; G4: **M1 · G4**) and **confirm
+   it landed**, then **M2c** (the gate's feedback onto its iterations; never holds the run). Only then start the next
+   stage.
+   **Changes** → log their words verbatim and write **M3** (Iteration with their exact words; more text about the same
+   change is added to it), and `skill_run_row.py note-change <the skill that will re-run> --gate g<n> --ledger <LG>`. If they are vague or can be read two ways, ask the AI PM in resolve mode
    ("Is this change request clear?", lens `change-clarity`, artifacts = their words and the current artifact) and,
-   on `ASK_HUMAN`, ask its 1–3 questions in one AskUserQuestion call. Then rework only what was asked, check it again
-   the same way as the first time, and gate again. After the build exists, changes go through **2c**.
+   on `ASK_HUMAN`, ask its 1–3 questions in one AskUserQuestion call. Then rework only what was asked (an inline
+   re-run starts with `session_log.py mark-start <skill>`; its Observability row "<doc> v<N+1> · changes" is written
+   when it returns), check it again the same way as the first time, write **M5** (the new version, the old one
+   superseded, the iteration closed), and gate again. After the build exists, changes go through **2c**.
 
 ---
 
 ## 0 · Setup
 
-1. Read the client and where the asks live from the arguments. Make the slugs and the workspace tree; if it exists,
-   resume (above). If the client folder holds other use cases, mention them in one line and leave them alone. Remove
+1. Read the client, the use case, the **POC ID** and where the asks live from the arguments. **The POC ID is
+   mandatory: nothing starts without it.** It looks like `POC-<client>-<YYYYMMDD>`; if it is missing or does not
+   match that shape, ask once. Make the slugs and the workspace tree; if it exists, resume (above) — but if its
+   `state.json` has a **different** POC ID, ask whether this is the same POC (resume) or a new one (then use
+   `<client-slug>/<usecase-slug>-<POC ID>/`). If the client folder holds other use cases, mention them in one line and leave them alone. Remove
    a leftover `.poc-prototype/waiting` or `sonic` flag.
 2. **Connectors** (tool search, all at once): Slack, Gmail, Google Drive, Google Calendar, Granola. None is required —
    Stage 1 reads what is connected and says which connection would help for a source it cannot reach. List what is
@@ -195,11 +233,24 @@ Remove the autopilot flag, then:
    Linux, check `ffmpeg`, `pdftotext`, `soffice`, `pandoc`, `node`, `python3` and give one line to paste for any that
    are missing. From then on, on a Mac, every command that runs `python3`, `node`, `ffmpeg`, `soffice` or `pandoc`
    starts with `source ~/.local/poc-collateral/env.sh && ` once that file exists.
+4b. **Orbit (orbit-writeback Setup).** Load `orbit-writeback` and run its Setup: UnifyApps Headless's tenant tools
+   (if `ua` is not installed or not set up in this folder, ask the person to install it and run `/ua:setup` here on
+   `orbit.uat.unifyapps.com`), verify the POC ID in `orbit_studio_poc` (not found → stop and ask the person to check
+   it), read the owner's name and email, `client_name` and `use_case`, and mark the POC `pipeline: poc_prototype`.
+   Save `orbit.paths` (`O` = its `scripts/` folder, `LG` = the run's `.poc-prototype` folder).
+4c. **Video route check** (orbit-writeback "Video route check"): Drive for desktop, the `POC Studio Video Library`
+   shared drive, a sync-check file read back through the Drive connector, company-wide access. Say in one line which
+   route the video will take; it never blocks the run. (Google Drive must be connected for this; if it is not, say the
+   video will need the fallback and carry on.)
+4d. **Observability (orbit-writeback M7).** Make `observability.run_group` (`"GRP-" + Date.now()`), write it into the
+   run flag `.poc-prototype/observability` (the hook needs it; delete the flag when the run finishes or stops; the
+   ledger beside it stays), record its folder as `observability.ledger`, read the highest `sequence` already logged for
+   this POC, and write the `prototype-orchestrator` row "POC started".
 5. **AI PM.** `R` = the ai-pm skill's `scripts/` folder
    (`find ~/.claude/plugins -path '*poc-prototype*' -path '*ai-pm/scripts/lessons.py' -exec dirname {} \; | head -1`).
    Run `python3 "$R/lessons.py" init`; `pip install pyyaml` if `python3 -c "import yaml"` fails.
-6. Write `state.json` and the first lines of `context-log.md` (client, use case, date, connectors, "no Orbit
-   write-back"), create a task list (BRD · G1 · HTML prototype · G2 · Build · G3 · Collaterals · G4), tell the person in one or two
+6. Write `state.json` and the first lines of `context-log.md` (POC ID, client, use case, date, connectors, video
+   route), create a task list (BRD · G1 · HTML prototype · G2 · Build · G3 · Collaterals · G4), tell the person in one or two
    lines what will happen, and start Stage 1.
 
 ## 1a · BRD (poc-solution-to-prototype, Phases 0–6)
@@ -211,20 +262,24 @@ Remove the autopilot flag, then:
   Drive file and meeting note in full into `raw-asks.md`; then the problem and **Gate A**, the solution and
   structure and **Gate B** (both the person, in the chat), data and behaviour, and the BRD (`brd.md`, structure from
   `references/brd-template.md`).
-- **G1 · BRD.** Send `brd.md` in the chat (as a file, or a doc where the session offers
-  one). Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
+- When the BRD is done: write the skill's "BRD v<N>" Observability row (`phase understand`, `gate g1`), make the
+  BRD `.docx` (`brd.md` + `glossary.md` + `decision-log.md`, with the POC ID in its title block) in `01-prototype/`, and
+  write **M1 · G1** (the BRD and the client sources from `raw-asks.md` as inputs; with notification).
+- **G1 · BRD.** Send the BRD `.docx` in the chat. Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
   automations, agents, connectors), the Gate A and Gate B answers (one line each), and the
   open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
   decision log first, then `brd.md`, then G1 again.
 
 ## 1b · HTML prototype (poc-solution-to-prototype, Phase 7)
 
-- The skill continues from Phase 7 on the approved BRD: the client's Orbit ES theme (step 23, the person approves
+- Run `python3 "$O/session_log.py" mark-start poc-solution-to-prototype --ledger "$LG"` first, so the prototype's
+  Observability row starts here. The skill continues from Phase 7 on the approved BRD: the client's Orbit ES theme (step 23, the person approves
   the theme), the hero journey, **Gate C** (critique round, then the person clicks through and reacts), the
   rest of the screens, the review loop, and the independent final check by a separate agent, until it is clean.
 - **Its "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
   `01-prototype/<slug>-prototype.html` and show it in the chat (as a file, or an artifact where the session offers
-  one). Nothing goes to Orbit.
+  one). Then write the skill's "Prototype v<N>" Observability row (`phase plan`, `gate g2`) and **M1 · G2** (the
+  prototype `.html`, with notification).
 - **G2 · HTML.** Show the prototype, the hero journey to click through, the final-check
   result, the review-loop scores per screen, the Gate C feedback and how it was applied, and any open assumptions (one line each).
   Ask: **Approve the prototype and build it with UnifyApps Headless** / **Request changes**. Changes → the skill's
@@ -235,6 +290,7 @@ Remove the autopilot flag, then:
 
 If `ua` is not installed, stop and ask the person to install UnifyApps Headless, then continue.
 
+0. **Orbit: M4** (stage `5_build`, if not already).
 1. **`/ua:setup`** — create the autopilot flag first. Tenant `orbit.uat.unifyapps.com`, the person signs in, and a
    **new** solution named `<Client> — <Use case>` (never reuse a cached or generically named solution). Save its id
    in `state.json` → `app.solution_id`.
@@ -255,7 +311,7 @@ the autopilot flag and create `.poc-prototype/zen-planning` beside it (holding t
   (what · entity · agent · waits on), and the steps that will still ask first (`CONFIRM_REQUIRED`). Zen's question
   (start / change something / keep for later) is the person's. Keep for later → the stage stops; resuming opens the
   window again.
-- **On the person's yes:** delete the Zen planning flag, recreate the autopilot flag, and have `ua-change` run the
+- **On the person's yes:** write **M4a** (Activity "Zen plan approved" with the preview path and task count), delete the Zen planning flag, recreate the autopilot flag, and have `ua-change` run the
   plan: every task that waits on nothing starts at once (up to 6 builder agents in parallel: fde-agent,
   automation-agent, agent-builder, code-app-agent; never `app-agent`), each later task as soon as what it waits on is
   done. From here the AI PM answers UnifyApps Headless's questions (resolve, `stage: build`), except
@@ -290,7 +346,7 @@ page tasks and ask the person whether to rebuild as text-to-code (finished work 
 
 **Browser fallback.** When UnifyApps Headless cannot build a platform asset (data object and seed records,
 connection, workflow, agent, data source, context graph item, governance control), run platform-master job
-**3 · Fallback** for it while the other tasks keep running. For its sign-in, remove the autopilot flag and ask the
+**3 · Fallback** for it while the other tasks keep running (write **M4b** for each asset it builds). For its sign-in, remove the autopilot flag and ask the
 person to sign in in the browser it opens; a connection that needs credentials is created by the person. A page or
 other UI it cannot build stays with UnifyApps Headless and is shown at G3.
 
@@ -319,7 +375,9 @@ was not reviewed and why, and wait.
 **Publish.** Have UnifyApps Headless publish on Orbit UAT and report the published URL and the preview link. Write
 `02-build/build-summary.md`: app name, preview link, published URL, solution id, Zen plan id and preview path, the task
 table, the platform section (pointers, plan-review adjustments, fallback assets), the test counts (passed / fixed /
-still failing) and anything not built.
+still failing) and anything not built. Write the "App build · <n> tasks" Observability row (`unifyapps-headless`,
+from the plan's start to publish), then **M1 · G3** (the app document with the preview link, `solution_id`; with
+notification).
 
 **G3 · Build.** Show the build summary, the test summary and anything still failing, the AI PM gate summary
 and the walk's screenshots (`reviews/build-walk-<n>/shots/`), and ask the person to open the app and verify it.
@@ -343,7 +401,10 @@ Every change asked once the app exists (at G3, during collaterals, or after the 
    those pages through `ua-change`; very big → a scoped `/ua:plan` on the existing solution, limited to the affected
    pages and objects, with the Zen planning window, platform-master plan review and builder check as above.
 5. Re-test what was touched (same rules, at most 3 fix rounds), rows added to `test-report.md`, the AI PM walk again,
-   publish, update `build-summary.md` (a "Changes" section: CR-<n>, tier, pages), and gate again.
+   publish, update `build-summary.md` (a "Changes" section: CR-<n>, tier, pages), write **M5** (a new app version,
+   closing the iteration; an updated prototype first gets its own version as orbit-writeback M5 "Prototype updated for
+   a change after the build" says), and gate again. App versions made after G3 was approved are posted as approved app
+   versions (orbit-writeback M5, G3).
 
 ## 3 · Collaterals
 
@@ -360,18 +421,27 @@ Every change asked once the app exists (at G3, during collaterals, or after the 
 - **Login:** copy `~/.local/poc-prototype/auth/orbit.json` to the collateral folder's `auth/<persona>.json` for each
   persona (`orbit_signin.mjs --check` first); only if it expired, remove the autopilot flag and have the person sign
   in through the skill's sign-in browser. Never type a password.
-- **The video stays local** in `out/`; skip any step that copies it to Google Drive or a shared drive.
+- **The video goes to Google Drive** at G4 (orbit-writeback "Uploading the video"): the shared drive `POC Studio
+  Video Library`, or the fallback route; never through `upload_public_file`.
 - Review: `stage: collaterals`, artifacts = everything in `out/` plus `blueprint.json` and `build/blueprint/`,
   upstream `02-build/build-summary.md` and `01-prototype/brd.md`.
 - **G4 · Collaterals.** Send the script PDF, the deck and the video in the chat with their paths, plus the AI PM gate
-  summary. Ask: **Approve and finish** / **Request changes** (app changes go through 2c). On approval: mark the run
-  done, delete the autopilot, zen-planning and waiting flags, and give the person the final list — prototype, BRD,
-  app links (preview and published), the three collaterals — with their paths.
+  summary. Ask: **Approve and finish** / **Request changes** (M3, phase deliver; app changes go through 2c). On
+  approval: the **Reconcile check** (G1–G3 must show approved in Orbit), then **M1 · G4** (script PDF and deck
+  uploaded, the video to Google Drive, `demo_ready`), **M2c** for G4 and every gate-feedback payload still pending,
+  the "Orchestrator · end" Observability row, the pending rows and the check against Orbit. Then mark the run done,
+  delete the autopilot, zen-planning, waiting and observability flags, and give the person the final list —
+  prototype, BRD, app links (preview and published), the three collaterals with the video's Drive link — with their
+  paths, ending with the Observability report line (`skill_run_row.py report`).
 
 ## Rules for the whole run
 
-- **Everything is saved in the workspace and shown in the chat.** No Orbit write-back, no Drive upload.
-- **Read only** in the person's Slack, Gmail, Drive and Calendar. Never delete anything you did not create.
+- **Everything is saved in the workspace, shown in the chat, and mirrored to Orbit at each gate.** No stage output
+  lives only in the chat.
+- **Read only** in the person's Slack, Gmail, Drive and Calendar; the only writes outside the folder are the ones under
+  "Orbit write-back at each gate". Never delete anything you did not create.
+- **When the run is blocked or stopped** (a sign-in, a missing tool or input): write **M6** and the
+  "Orchestrator · stopped" Observability row.
 - **Dummy data.** The app's seed data and the collaterals use the data pack's made-up values, never real customer
   records.
 - **A model runs out of credits or quota:** stop that step only, list the models that work, the person chooses,

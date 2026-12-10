@@ -1,12 +1,20 @@
 {
-  "description": "POC Prototype: while a stage runs, route clarification questions to the AI PM instead of the person (no Orbit write-back, no Slack nudges)",
+  "description": "POC Prototype: route clarification questions to the AI PM while a stage runs, nudge the POC owner in Slack (through Orbit) when a question waits on them, and remind the session to log each skill run to Orbit (Observability)",
   "hooks": {
     "PreToolUse": [
       { "matcher": "AskUserQuestion",
-        "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/route-questions.sh\"" } ] }
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/route-questions.sh\"" },
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/nudge-owner.sh\"", "timeout": 10 } ] },
+      { "matcher": "Skill|Agent",
+        "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/skill-run-log.sh\"", "timeout": 10 } ] }
     ],
     "Stop": [
       { "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/autopilot-stop.sh\"" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Skill|Agent",
+        "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/skill-run-log.sh\"", "timeout": 10 } ] }
     ]
   }
 }

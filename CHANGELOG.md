@@ -1,5 +1,18 @@
 # POC Prototype — changelog
 
+## 3.0.0 · 10 Dec 2026
+- **Orbit write-back on every gate**, as POC Studio does it, through a bundled `orbit-writeback` skill:
+  G1 BRD (the BRD `.docx` + client sources as inputs), G2 HTML (the prototype `.html`, document type `prototype`),
+  G3 Build (the app's preview link, `solution_id`), G4 Collaterals (script PDF, deck, demo video on the
+  `POC Studio Video Library` shared drive). Moments M1–M7 and M2c: posted, approved and confirmed, changes asked,
+  stage moves, Zen plan and fallback activities, new versions, blocked, gate feedback onto iterations.
+- Observability: one `orbit_studio_skill_run` row per skill run with its session log and real tokens
+  (`skill_run_row.py`, `session_log.py`, the `skill-run-log` hook); the prototype skill gets two rows (BRD, prototype).
+- `/poc-prototype:feedback` files tickets in POC Build Loop and reads their status.
+- The POC ID is mandatory again: `/poc-prototype:start <Client> | <Use case> | <POC ID> [| <where the asks live>]`.
+- The POC row carries `pipeline: poc_prototype`; new Orbit options have fallbacks until they exist (see
+  orbit-writeback "Orbit options this plugin needs").
+
 ## 2.3.0 · 10 Dec 2026
 - The skill's Gates A, B, C and its theme check all go to the person in the chat, as the skill defines them; then G1 BRD, G2 HTML, G3 Build, G4 Collaterals. The AI PM no longer answers any of the skill's gates.
 

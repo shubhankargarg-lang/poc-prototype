@@ -1,18 +1,22 @@
 ---
-description: Run a POC from the client's raw asks to a prototype, a built UnifyApps app and its demo collaterals — 4 gates (BRD, HTML, Build, Collaterals), no Orbit write-back
-argument-hint: <Client> | <Where the asks live: Slack thread, email, meeting, files>
+description: Run a POC from the client's raw asks to a prototype, a built UnifyApps app and its demo collaterals — 4 gates (BRD, HTML, Build, Collaterals), each written back to Orbit
+argument-hint: <Client> | <Use case> | <POC ID> [| <where the asks live: Slack thread, email, meeting, files>]
 ---
 
-Start a POC, from the client's raw asks to a BRD and a working HTML prototype: **$ARGUMENTS**
+Start (or resume) a POC, from the client's raw asks to a BRD, a working HTML prototype, the built app and its demo
+collaterals: **$ARGUMENTS**
 
-The arguments are `<Client> | <Where the asks live>`. Both are optional; anything missing is asked for in Phase 0.
+The arguments are `<Client> | <Use case> | <POC ID> [| <where the asks live>]`, e.g.
+`/poc-prototype:start Acme Foods | Order exceptions | POC-acme-20261210 | #acme-poc and the 3 Dec kickoff notes`.
+**The POC ID is mandatory** (it must exist in Orbit · POC Studio): if it is missing, ask once and wait. Where the asks
+live is optional; the skill asks for it in its intake round.
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v2.3.0**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v3.0.0**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="2.3.0"
+LOADED="3.0.0"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]
@@ -53,8 +57,12 @@ The pipeline (the skill's own Gates A, B and C are asked in the chat along the w
 **G2 HTML** → build with UnifyApps Headless (Nebula) → **G3 Build** → demo script, demo video and deck →
 **G4 Collaterals**.
 
-## No write-back (test build)
+## Orbit write-back
 
-Nothing is written to Orbit · POC Studio and nothing is uploaded to Drive. Every file and decision stays in the local
-client folder and in this chat. The person's Slack, Gmail, Drive and Calendar are read-only. The only thing created
-outside the folder is the app itself, built and published on Orbit UAT by UnifyApps Headless.
+Every gate is written back to Orbit · POC Studio by the `orbit-writeback` skill, as POC Studio does: G1 the BRD doc
+and the client sources, G2 the HTML prototype, G3 the app (preview link), G4 the demo script and deck, with the demo
+video on the company Google Drive (`POC Studio Video Library`). Every skill run gets an Observability row with its
+session log. The person's Slack, Gmail, Drive and Calendar are read-only.
+
+Before the run starts, retry anything still waiting to reach Orbit from an earlier run in this folder (the
+`failed_writes` of each `*/*/state.json` and the `.poc-prototype/outbox/`), as orbit-writeback "When a write fails" says.
