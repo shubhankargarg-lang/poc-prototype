@@ -31,13 +31,14 @@ journey of the prototype, inside the HTML stage).
 
 Every gate is mirrored to **Orbit · POC Studio** by the `orbit-writeback` skill (Skill tool:
 `poc-prototype:orbit-writeback`), exactly as POC Studio does it: the same objects, fields, ids, order, retries and
-checks, on the four gates of this plugin. Its table "The plugin's gates → Orbit moments" is the reference. Write
+checks, and only values Orbit already has, so **the Orbit UI needs no change** — G1 shows the BRD, G2 the HTML
+prototype, G3 the app, G4 the collaterals. Its table "The plugin's gates → Orbit moments" is the reference. Write
 **before** putting a gate to the person (posting) and **right after** their answer (decision), except G4, which is
 written only once the collaterals are approved.
 
 | In the run | Orbit moment (orbit-writeback) |
 |---|---|
-| Setup, the POC ID verified | **Setup** — POC `pipeline: poc_prototype`, stage `2_research_assess` |
+| Setup, the POC ID verified | **Setup** — POC status running, last_activity |
 | BRD done, before G1 | **M1 · G1** — the BRD `.docx` + the client sources as inputs |
 | HTML prototype done and checked, before G2 | **M1 · G2** — the prototype `.html` |
 | App published, before G3 | **M1 · G3** — the app (preview link), `solution_id` |
@@ -236,7 +237,7 @@ Remove the autopilot flag, then:
 4b. **Orbit (orbit-writeback Setup).** Load `orbit-writeback` and run its Setup: UnifyApps Headless's tenant tools
    (if `ua` is not installed or not set up in this folder, ask the person to install it and run `/ua:setup` here on
    `orbit.uat.unifyapps.com`), verify the POC ID in `orbit_studio_poc` (not found → stop and ask the person to check
-   it), read the owner's name and email, `client_name` and `use_case`, and mark the POC `pipeline: poc_prototype`.
+   it), read the owner's name and email, `client_name` and `use_case`, and set the POC running.
    Save `orbit.paths` (`O` = its `scripts/` folder, `LG` = the run's `.poc-prototype` folder).
 4c. **Video route check** (orbit-writeback "Video route check"): Drive for desktop, the `POC Studio Video Library`
    shared drive, a sync-check file read back through the Drive connector, company-wide access. Say in one line which
@@ -264,7 +265,8 @@ Remove the autopilot flag, then:
   `references/brd-template.md`).
 - When the BRD is done: write the skill's "BRD v<N>" Observability row (`phase understand`, `gate g1`), make the
   BRD `.docx` (`brd.md` + `glossary.md` + `decision-log.md`, with the POC ID in its title block) in `01-prototype/`, and
-  write **M1 · G1** (the BRD and the client sources from `raw-asks.md` as inputs; with notification).
+  write **M1 · G1** (the BRD in G1's main slot and the client sources from `raw-asks.md` as inputs; with
+  notification). Orbit shows it where it shows the Requirement Gathering document for POC Studio POCs.
 - **G1 · BRD.** Send the BRD `.docx` in the chat. Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
   automations, agents, connectors), the Gate A and Gate B answers (one line each), and the
   open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
@@ -279,7 +281,7 @@ Remove the autopilot flag, then:
 - **Its "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
   `01-prototype/<slug>-prototype.html` and show it in the chat (as a file, or an artifact where the session offers
   one). Then write the skill's "Prototype v<N>" Observability row (`phase plan`, `gate g2`) and **M1 · G2** (the
-  prototype `.html`, with notification).
+  prototype `.html` in G2's main slot, where Orbit shows the design system for POC Studio POCs; with notification).
 - **G2 · HTML.** Show the prototype, the hero journey to click through, the final-check
   result, the review-loop scores per screen, the Gate C feedback and how it was applied, and any open assumptions (one line each).
   Ask: **Approve the prototype and build it with UnifyApps Headless** / **Request changes**. Changes → the skill's

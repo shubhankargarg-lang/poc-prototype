@@ -73,7 +73,7 @@ scripts/release.sh 1.8.0 "what changed"
 commands/start.md                 /poc-prototype:start
 commands/feedback.md              /poc-prototype:feedback
 skills/orbit-writeback/           Orbit write-back at each gate, video to Drive, Observability rows, feedback tickets
-skills/prototype-orchestrator/    the pipeline: stages, the 4 gates, the build request, no write-back
+skills/prototype-orchestrator/    the pipeline: stages, the 4 gates, the build request, the Orbit moments
 skills/poc-solution-to-prototype/ stage 1: asks → BRD → HTML prototype
 skills/platform-master/           stage 2: platform pointers, Zen plan review, browser fallback
 skills/poc-collateral-studio/     stage 3: demo script, video, deck (tools: poc-collateral-setup)

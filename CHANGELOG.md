@@ -1,5 +1,11 @@
 # POC Prototype — changelog
 
+## 3.1.0 · 10 Dec 2026
+- **No Orbit UI change needed:** the write-back uses only POC Studio's existing values. G1's BRD is written as
+  `type requirements` (name "BRD") and G2's prototype as `type design_system` (name "HTML prototype", `.html`), in
+  each gate's main slot, with POC Studio's stage codes. No `pipeline` field, no new document type; select fields take
+  POC Studio's skill keys. `docs/orbit-ui-changes.md` now says what shows where.
+
 ## 3.0.0 · 10 Dec 2026
 - **Orbit write-back on every gate**, as POC Studio does it, through a bundled `orbit-writeback` skill:
   G1 BRD (the BRD `.docx` + client sources as inputs), G2 HTML (the prototype `.html`, document type `prototype`),
