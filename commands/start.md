@@ -13,10 +13,10 @@ live is optional; the skill asks for it in its intake round.
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v3.1.1**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v3.2.0**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="3.1.1"
+LOADED="3.2.0"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]

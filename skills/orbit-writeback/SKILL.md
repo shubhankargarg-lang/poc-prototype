@@ -10,18 +10,20 @@ objects, fields, ids, order and checks are POC Studio's; only the gates differ:
 
 | Gate | What it holds | Written as (POC Studio's own values) | POC `stage` while posted → after approval |
 |---|---|---|---|
-| **G1 · BRD** | the BRD (`.docx`) + the client sources the asks came from | `gate_pack g1`, BRD as `type requirements` named "BRD"; sources `type slack`, `doc_role input` | `2_research_assess` → `3_scope` |
-| **G2 · HTML** | the working HTML prototype (`.html`) | `gate_pack g2`, `type design_system` named "HTML prototype", `file_kind html` | `4_design_system` → `5_build` |
+| **G1 · BRD** | the BRD (`.docx`) + the client sources the asks came from | `gate_pack g1`, `type brd`, `doc_role artifact`, name "BRD", doc stage `3_scope`; sources `type slack`, `doc_role input` | `2_research_assess` → `3_scope` |
+| **G2 · HTML** | the working HTML prototype (`.html`) | `gate_pack g2`, `type prototype`, `doc_role artifact`, name "HTML prototype", `file_kind html`, doc stage `4_design_system` | `4_design_system` → `5_build` |
 | **G3 · Build** | the app built by UnifyApps Headless (preview link) | `gate_pack g3`, `type app` (unchanged) | `6_finalize` → `7_collaterals` |
 | **G4 · Collaterals** | demo script PDF, deck, demo video (on Google Drive) | `gate_pack g4`, `demo_script` · `deck` · `video` (unchanged) | → `8_demo_ready` |
 
-**No Orbit UI change.** Every value written is one POC Studio already writes, in the slot Orbit already shows: the
-BRD sits where G1's main document (the Requirement Gathering document) sits today, and the prototype sits where G2's
-main document (the design system, rendered from its `.html` link) sits today. A POC Prototype POC therefore shows one
-main file per gate: the BRD at G1, the HTML prototype at G2, the app at G3, the collaterals at G4. G2 has no separate
-BRD or wireframes document. What the file really is goes in its `name`, `file_name` and `summary` (e.g. name "BRD",
-file "Acme - BRD v1.docx", summary "BRD: …"), never in a new option. The phase codes stay
-`understand · plan · build · deliver`.
+**No Orbit UI change (checked in POC Build Loop's code, 10 Dec 2026).** The app puts a document under a gate by its
+`gate_pack` (`g1` Understand, `g2` Plan, `g3` Build, `g4` Deliver), never by its `type`; the `type` only gives the
+card's small label (a known type by its name, any other type as readable text, so `prototype` reads "Prototype"), and
+a file opens by its extension (`.html` renders as a page). Documents with `doc_role artifact` list under "Artifacts";
+`doc_role input` (or an input type such as `slack`) under "Inputs". Gate status comes from the POC row's
+`gN_status` / `gN_owner_approved`, never from which documents exist. So a POC Prototype POC shows: Understand (G1) →
+**BRD** + the client sources; Plan (G2) → **Prototype · HTML prototype**; Build (G3) → the app; Deliver (G4) → the
+collaterals. The gate names stay Understand · Plan · Build · Deliver ("What the client needs", "What we will build",
+…), which read right for BRD and prototype.
 
 The orchestrator calls this skill at the moments in **The plugin's gates → Orbit moments**; you write exactly what
 that moment says and nothing else.
@@ -31,8 +33,8 @@ that moment says and nothing else.
 **POC data policy (owner decision):** POCs are built with dummy data (the data pack), so public Orbit links are
 approved for every document. Do not warn about or ask again about public uploads.
 
-**Select fields take POC Studio's existing keys** (see "Values this plugin writes", at the end): never write a
-value Orbit does not already have.
+**If Orbit refuses a value** (a field that turns out to be a fixed list on the object), send it again once with
+the fallback in "Values this plugin writes", at the end, and note it in the document's `summary`.
 
 ## Setup (once per run, before Stage 1)
 
@@ -85,7 +87,7 @@ orbit:
   client_name: <from the POC row>
   use_case: <from the POC row>
   documents:            # every document you wrote, by gate
-    g1: [{ document_id: …, type: requirements, name: BRD, version: 1, status: in_review, file_link: … }]
+    g1: [{ document_id: …, type: brd, version: 1, status: in_review, file_link: … }]
   open_iterations:      # iteration rows waiting for a new version
     - { iteration_id: …, gate: g2, document_id: … }
   failed_writes: []     # anything that did not reach Orbit after 3 tries
@@ -149,7 +151,7 @@ Call it with:
 
 | Row | Id |
 |---|---|
-| Document | `<poc_id>__<stage>__<slug>__v<N>` e.g. `POC-acme-20261210__2_research_assess__brd__v2` |
+| Document | `<poc_id>__<stage>__<slug>__v<N>` e.g. `POC-acme-20261210__3_scope__brd__v2` |
 | Activity | `ACT-<Date.now()>-<4 random digits>` |
 | Iteration | `IT-<poc_id>-<Date.now()>` |
 
@@ -163,15 +165,14 @@ discovered input, `<source>-<short name>` (`slack-…`, `drive-…`, `gmail-…`
 
 ```json
 { "document_id": "<id>", "poc": "<poc_id>", "origin": "pipeline", "client_name": "<from the POC row>",
-  "use_case": "<from the POC row>", "name": "BRD", "type": "requirements", "stage": "2_research_assess", "gate_pack": "g1",
+  "use_case": "<from the POC row>", "name": "BRD", "type": "brd", "stage": "3_scope", "gate_pack": "g1",
   "version": 1, "status": "in_review", "doc_role": "artifact",
   "file_link": "https://orbit.uat.unifyapps.com/api/file/download/…", "file_kind": "docx",
   "file_name": "Acme - BRD v1.docx", "summary": "One or two lines on what the document holds.",
   "created_by": "<POC owner name>", "saved_at": 1792280000000 }
 ```
 
-- `type`: slack (a client source) · requirements (**the BRD**, at G1) · design_system (**the HTML prototype**, at G2) ·
-  app · demo_script · deck · video. Never `brd`, `wireframes` or a new type.
+- `type`: slack (a client source) · brd (G1) · prototype (G2, the HTML prototype) · app · demo_script · deck · video
 - **Every Document create in the pipeline** sends `"origin": "pipeline"`, `"client_name"` and `"use_case"` (from the
   POC row read in Setup).
 - **App documents** (`type app`) always carry the app's **preview link** as `file_link`, by the "Preview link rule"
@@ -207,7 +208,7 @@ iteration_logged · stage_completed. `actor_type`: `ai` for what the run does, `
 { "iteration_id": "IT-…", "poc": "<poc_id>", "phase": "plan", "source": "person", "status": "open",
   "actor_name": "<POC owner name>", "actor_email": "<POC owner email>", "title": "BRD: add the approval matrix",
   "reason": "<the person's own words, exactly as they typed them>", "related_document": "<document_id they rejected>",
-  "skill": "<an existing skill key: see \"Values this plugin writes\">", "created_at": 1792280000000 }
+  "skill": "<the skill that made the document>", "created_at": 1792280000000 }
 ```
 
 `phase`: understand (G1 BRD) · plan (G2 HTML) · build (G3) · deliver (G4). Moment 2c adds `context`, `times_asked`, `quotes`, `root_skill`,
@@ -426,7 +427,7 @@ are in `decision-log.md`, which goes into the BRD's appendix.
 | | G1 · BRD | G2 · HTML | G3 · Build | G4 · Collaterals |
 |---|---|---|---|---|
 | Upload | the BRD `.docx` (with its appendices); each client source that is a file the skill saved locally | `01-prototype/<slug>-prototype.html` (`text/html`) | — | demo script `.pdf`; deck `.pptx`; demo video `.mp4` (only those made) → the video **always** to Google Drive via "Video to Google Drive" (never `upload_public_file`) |
-| Documents (create) | each client source in `raw-asks.md` (one per thread, email, meeting or file, not one per ask): `doc_role input`, `type slack`, stage `1_signal_capture`, status `final`, `file_link` = the uploaded URL or the source's own link (Slack permalink, Gmail, Drive, meeting) with `file_kind link`, `summary` names the source and how many asks came from it · BRD: `type requirements`, name "BRD", stage `2_research_assess`, `file_kind docx`, `summary` starts "BRD:" | Prototype: `type design_system`, name "HTML prototype", stage `4_design_system`, `file_kind html`, `summary` starts "HTML prototype:" with the screen count, the hero journey in one line and the final-check result | App: `type app`, stage `6_finalize`, `file_link` = the app's **preview link** (Preview link rule), `file_kind link`, `name` = app name | Script `type demo_script` (`file_kind pdf`) · Deck `type deck` · Video `type video`; all stage `7_collaterals`, status `final` |
+| Documents (create) | each client source in `raw-asks.md` (one per thread, email, meeting or file, not one per ask): `doc_role input`, `type slack`, stage `1_signal_capture`, status `final`, `file_link` = the uploaded URL or the source's own link (Slack permalink, Gmail, Drive, meeting) with `file_kind link`, `summary` names the source and how many asks came from it · BRD: `type brd`, `doc_role artifact`, name "BRD", stage `3_scope`, `file_kind docx` | Prototype: `type prototype`, `doc_role artifact`, name "HTML prototype", stage `4_design_system`, `file_kind html`, `summary` = the screen count, the hero journey in one line and the final-check result | App: `type app`, stage `6_finalize`, `file_link` = the app's **preview link** (Preview link rule), `file_kind link`, `name` = app name | Script `type demo_script` (`file_kind pdf`) · Deck `type deck` · Video `type video`; all stage `7_collaterals`, status `final` |
 | gate_pack | g1 | g2 | g3 | g4 |
 | status | in_review (inputs final) | in_review | in_review | final |
 | Activity | `input_added` per source; `document_saved` for the BRD; `gate_posted` g1 | `document_saved`; `gate_posted` g2 | `document_saved`; `gate_posted` g3 | `document_saved` per collateral made; `stage_completed` g4, message "Deliver complete: demo-ready" (plus `gate_decided` g4 approve, actor_type person). If a deliver iteration is open: Iteration (update) status done, `resolved_document` = the deck's document_id (the first collateral made when the deck was skipped), `resolved_at`; documents carry `from_iteration` |
@@ -562,7 +563,7 @@ built from. A dropped change closes the iteration with status done, no `resolved
 `document_saved` "Change dropped: <one line>".
 
 **A BRD change after G1** (a change at G2 alters the scope and `brd.md` is updated): upload the new BRD, create its
-document v(N+1) (`type requirements`, name "BRD") with status `approved`, `from_iteration` the G2 iteration, summary = what changed, set the previous
+document v(N+1) (`type brd`) with status `approved`, `from_iteration` the G2 iteration, summary = what changed, set the previous
 version `superseded`, log `document_saved` (gate g1). No notification, no gate change.
 
 **G4 changes:** collaterals are written only once approved, so a change asked at the collaterals gate is M3 (phase
@@ -795,8 +796,7 @@ Every write-back must reach Orbit in the end. A failure is retried until it save
 ## Decisions (where this differs from `orbit-spec.md` and from POC Studio)
 1. Four gates: **G1 BRD** (the BRD doc + client sources), **G2 HTML** (the prototype), **G3 Build**, **G4
    Collaterals**. No Requirement Gathering, wireframes or design system documents: the prototype is the design and
-   the build's source of truth. Written with POC Studio's own values (G1 BRD as `requirements`, G2 prototype as
-   `design_system`), so the Orbit UI needs no change.
+   the build's source of truth. The Orbit UI places documents by `gate_pack`, so it needs no change.
 2. G4 is written after the owner approves the collaterals in Claude.
 3. The demo script is uploaded as a PDF (`file_kind pdf`). The video is always put on Google Drive (any size) through
    Drive for desktop, in the company shared drive `POC Studio Video Library` (the person's own `POC Studio` folder is
@@ -912,16 +912,12 @@ go in their fields, never in the description text. The person's own words are ke
 
         | Key | When |
         |---|---|
-        | `requirement-gathering` | the asks from Slack/Gmail/Drive/meetings, the intake, the problem statement |
-        | `scoping-l1-first` | the BRD, the solutions, the scope |
-        | `design-system` | the HTML prototype: screens, theme, components, the hero journey |
-        | `poc-orchestrator` | how the run is driven, gates, the UnifyApps Headless build, app quality |
+        | `poc-solution-to-prototype` | the asks from Slack/Gmail/Drive/meetings, the problem, the solutions, the BRD, the HTML prototype |
+        | `prototype-orchestrator` | how the run is driven, gates, the UnifyApps Headless build, app quality |
         | `platform-master` | build pointers, the Zen question review, the Zen plan review, the browser fallback |
         | `poc-collateral-studio` | demo script, deck, video |
         | `orbit-writeback` | what shows in Orbit, statuses, links, Slack gate messages |
         | `ai-pm` | the AI PM's reviews, rulings, lessons |
-
-        Start the feedback text with "POC Prototype:" so the team can tell it from POC Studio feedback.
 
      3. It could be several, or none fits clearly → `general`.
 4. **Create the ticket:** send `ticket.json` as it is with `apply_record_edits`. Save the reply to
@@ -973,15 +969,12 @@ the run state in `./orbit-test/state.json` when there is no workspace, and after
 
 ## Values this plugin writes (no Orbit UI change)
 
-Only values Orbit already has. Where a field is a fixed list, the POC Prototype skill is written as the POC Studio
-skill whose place it takes; its real name goes in text fields only.
-
-| Object · field | What this plugin writes |
-|---|---|
-| `orbit_studio_document` · `type` | G1 BRD → `requirements` · G2 prototype → `design_system` · G3 `app` · G4 `demo_script`, `deck`, `video` · inputs `slack` |
-| `orbit_studio_document` · `name`, `file_name`, `summary` (text) | what the file really is: "BRD", "HTML prototype", "<Client> - BRD v1.docx", summary starting "BRD:" / "HTML prototype:" |
-| `orbit_studio_poc` · `stage` | the same codes and order as POC Studio (`2_research_assess` → `3_scope` → `4_design_system` → `5_build` → `6_finalize` → `7_collaterals` → `8_demo_ready`) |
-| `orbit_studio_iteration` · `skill`, `root_skill` | G1 (Phases 0–6) → `scoping-l1-first` (`requirement-gathering` when the ask is about the sources or intake) · G2 (Phase 7) → `design-system` · the run, gates, build → `poc-orchestrator` · `platform-master`, `poc-collateral-studio`, `orbit-writeback`, `ai-pm` as they are |
-| `orbit_studio_feedback` · `skill` | the same keys as iterations (table in `/feedback`) |
-| `orbit_studio_skill_run` · `skill`, `label` (text) | the real names: `poc-solution-to-prototype` ("BRD v<N>", "Prototype v<N>"), `prototype-orchestrator` |
-| `orbit_studio_skill_run` · `phase`, `gate` | `understand`/`g1` (BRD), `plan`/`g2` (prototype), `build`/`g3`, `deliver`/`g4` |
+| Object · field | Value | Fallback, only if Orbit refuses the value |
+|---|---|---|
+| `orbit_studio_document` · `type` | G1 `brd` · G2 `prototype` · G3 `app` · G4 `demo_script`, `deck`, `video` · inputs `slack` | `prototype` → `design_system` (name stays "HTML prototype") |
+| `orbit_studio_document` · `gate_pack` | `g1` BRD + inputs · `g2` prototype · `g3` app · `g4` collaterals | — |
+| `orbit_studio_poc` · `stage` | POC Studio's codes and order (`2_research_assess` → `3_scope` → `4_design_system` → `5_build` → `6_finalize` → `7_collaterals` → `8_demo_ready`) | — |
+| `orbit_studio_poc` · `pipeline` (optional) | `poc_prototype` | leave it out (no such field yet) |
+| `orbit_studio_iteration` · `skill`, `root_skill` | the real skill: `poc-solution-to-prototype`, `prototype-orchestrator`, `platform-master`, `poc-collateral-studio`, `orbit-writeback`, `ai-pm` | `poc-solution-to-prototype` → `scoping-l1-first` (G1) / `design-system` (G2); `prototype-orchestrator` → `poc-orchestrator` |
+| `orbit_studio_feedback` · `skill` | the same keys as the `/feedback` table | the same fallbacks, else `general` |
+| `orbit_studio_skill_run` · `skill`, `label`, `phase`, `gate` | `poc-solution-to-prototype` ("BRD v<N>" `understand`/`g1`; "Prototype v<N>" `plan`/`g2`), `prototype-orchestrator`, … | — |

@@ -31,8 +31,8 @@ journey of the prototype, inside the HTML stage).
 
 Every gate is mirrored to **Orbit · POC Studio** by the `orbit-writeback` skill (Skill tool:
 `poc-prototype:orbit-writeback`), exactly as POC Studio does it: the same objects, fields, ids, order, retries and
-checks, and only values Orbit already has, so **the Orbit UI needs no change** — G1 shows the BRD, G2 the HTML
-prototype, G3 the app, G4 the collaterals. Its table "The plugin's gates → Orbit moments" is the reference. Write
+checks. **The Orbit UI needs no change**: it files documents by gate, so G1 (Understand) shows the BRD, G2 (Plan)
+the HTML prototype, G3 (Build) the app, G4 (Deliver) the collaterals. Its table "The plugin's gates → Orbit moments" is the reference. Write
 **before** putting a gate to the person (posting) and **right after** their answer (decision), except G4, which is
 written only once the collaterals are approved.
 
@@ -265,8 +265,7 @@ Remove the autopilot flag, then:
   `references/brd-template.md`).
 - When the BRD is done: write the skill's "BRD v<N>" Observability row (`phase understand`, `gate g1`), make the
   BRD `.docx` (`brd.md` + `glossary.md` + `decision-log.md`, with the POC ID in its title block) in `01-prototype/`, and
-  write **M1 · G1** (the BRD in G1's main slot and the client sources from `raw-asks.md` as inputs; with
-  notification). Orbit shows it where it shows the Requirement Gathering document for POC Studio POCs.
+  write **M1 · G1** (the BRD, `type brd`, and the client sources from `raw-asks.md` as inputs; with notification).
 - **G1 · BRD.** Send the BRD `.docx` in the chat. Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
   automations, agents, connectors), the Gate A and Gate B answers (one line each), and the
   open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
@@ -281,7 +280,7 @@ Remove the autopilot flag, then:
 - **Its "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
   `01-prototype/<slug>-prototype.html` and show it in the chat (as a file, or an artifact where the session offers
   one). Then write the skill's "Prototype v<N>" Observability row (`phase plan`, `gate g2`) and **M1 · G2** (the
-  prototype `.html` in G2's main slot, where Orbit shows the design system for POC Studio POCs; with notification).
+  prototype `.html`, `type prototype`; with notification).
 - **G2 · HTML.** Show the prototype, the hero journey to click through, the final-check
   result, the review-loop scores per screen, the Gate C feedback and how it was applied, and any open assumptions (one line each).
   Ask: **Approve the prototype and build it with UnifyApps Headless** / **Request changes**. Changes → the skill's

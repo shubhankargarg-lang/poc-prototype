@@ -1,5 +1,11 @@
 # POC Prototype — changelog
 
+## 3.2.0 · 10 Dec 2026
+- Checked against POC Build Loop's code: documents are placed by `gate_pack`, labelled by `type` (any value reads),
+  and opened by file extension. So G1 writes the BRD as `type brd` and G2 the prototype as `type prototype` (shows
+  "Prototype · HTML prototype"), each in its gate, with no UI change. Real skill names in iterations and feedback,
+  with a one-time fallback if Orbit refuses a value.
+
 ## 3.1.1 · 10 Dec 2026
 - Writes `pipeline: "poc_prototype"` on the POC row when that field exists (dropped silently if not), so the UI can
   label the gates BRD · HTML · Build · Collaterals later. `docs/orbit-ui-changes.md` lists the small display changes.
