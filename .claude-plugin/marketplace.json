@@ -12,7 +12,7 @@
       "name": "poc-prototype",
       "source": "./",
       "description": "Client raw asks (Slack, Gmail, Drive, meeting notes) \u2192 BRD \u2192 G1 \u2192 HTML prototype \u2192 G2 \u2192 UnifyApps Headless (Nebula) build \u2192 G3 \u2192 demo collaterals (script, video, deck) \u2192 G4. Standalone; no Orbit write-back.",
-      "version": "2.2.0"
+      "version": "2.3.0"
     }
   ]
 }

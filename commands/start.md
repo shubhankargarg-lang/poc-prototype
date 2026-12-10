@@ -9,10 +9,10 @@ The arguments are `<Client> | <Where the asks live>`. Both are optional; anythin
 
 ## Step 0 — make sure this is the latest POC Prototype (always first)
 
-This command was loaded from **POC Prototype v2.2.0**. Before anything else, run this check with the Bash tool:
+This command was loaded from **POC Prototype v2.3.0**. Before anything else, run this check with the Bash tool:
 
 ```bash
-LOADED="2.2.0"
+LOADED="2.3.0"
 python3 - "$LOADED" <<'PY'
 import json, subprocess, sys, urllib.request
 loaded = sys.argv[1]
@@ -49,7 +49,7 @@ Load the `prototype-orchestrator` skill (Skill tool: `poc-prototype:prototype-or
 **0 · Setup**, with the arguments above as the client and the starting pointers. If a workspace for this client and
 use case already exists, it resumes from there.
 
-The pipeline: gather the asks from Slack, Gmail, Drive and meeting notes → BRD → **G1 BRD** → HTML prototype →
+The pipeline (the skill's own Gates A, B and C are asked in the chat along the way): gather the asks from Slack, Gmail, Drive and meeting notes → BRD → **G1 BRD** → HTML prototype →
 **G2 HTML** → build with UnifyApps Headless (Nebula) → **G3 Build** → demo script, demo video and deck →
 **G4 Collaterals**.
 

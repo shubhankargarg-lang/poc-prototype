@@ -6,7 +6,7 @@ collaterals, with four approval gates (the same four as the Orbit UI):
 **Asks (Slack, Gmail, Drive, meeting notes) → BRD → G1 BRD → HTML prototype → G2 HTML → UnifyApps Headless (Nebula)
 build → G3 Build → demo script, demo video, deck → G4 Collaterals**
 
-An AI PM answers the stages' questions and reviews the build and the collaterals, and decides the skill's own solution and first-journey checks (you confirm the problem statement in the chat), so you are only asked at the gates
+An AI PM answers the stages' questions and reviews the build and the collaterals,, so between gates you are only asked at the skill's own checks (Gate A problem, Gate B solution, Gate C first journey) and the four gates
 (and for Zen's build plan, sign-ins and confirmations). It runs on its own: it does not need POC Studio installed.
 **No Orbit write-back:** every file and decision stays in your local client folder and in the chat.
 

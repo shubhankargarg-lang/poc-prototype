@@ -1,5 +1,8 @@
 # POC Prototype — changelog
 
+## 2.3.0 · 10 Dec 2026
+- The skill's Gates A, B, C and its theme check all go to the person in the chat, as the skill defines them; then G1 BRD, G2 HTML, G3 Build, G4 Collaterals. The AI PM no longer answers any of the skill's gates.
+
 ## 2.2.0 · 10 Dec 2026
 - The skill's Gate A (problem) is asked to the person in the chat again; Gates B and C stay with the AI PM.
 

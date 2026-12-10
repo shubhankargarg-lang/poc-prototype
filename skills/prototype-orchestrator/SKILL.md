@@ -16,16 +16,16 @@ Start → 0 Setup → 1a BRD ──→ G1 BRD → 1b HTML prototype ──→ G2
                    Phases 0–6)               review loop, final              approves, parallel       video, deck;
                                              check)                          build + test, AI PM      AI PM review)
                                                                              walk)
-                  (inside stage 1: Gate A goes to the person in the chat; Gates B and C are answered by the AI PM)
+                  (inside stage 1 the skill's own Gates A, B and C go to the person in the chat, as the skill defines them)
                   (changes after the build: 2c triages them; big ones update the prototype first)
 ```
 
 **The four gates (G1 BRD, G2 HTML, G3 Build, G4 Collaterals) are the person's**, the same four gates the Orbit UI will
 show. Nothing moves to the next stage without the person's explicit approval at its gate.
 
-**Inside Stage 1, the skill's own Gate A (problem) is asked to the person in the chat**, as the skill defines it.
-**Its Gates B (solution) and C (first journey) do not stop for the person:** the AI PM answers them (see "Stage 1: the
-skill's own gates"), and each decision is shown again in the G1 or G2 summary, so the person can still overrule it.
+**Inside Stage 1, the skill's own Gates A (problem), B (solution) and C (first journey) also go to the person in
+the chat**, as the skill defines them. So a run asks the person at A → B → G1 → C → G2 → G3 → G4 (Gate C is the first
+journey of the prototype, inside the HTML stage).
 
 ## No write-back (test build)
 
@@ -101,7 +101,7 @@ unless the person asks.
 
 ## Questions during a stage (autopilot)
 
-Between gates the person is not asked. While Stage 2 or 3 runs, create the autopilot flag; the plugin's hooks then
+Between gates the person is not asked (Stage 1's own gates aside). While Stage 2 or 3 runs, create the autopilot flag; the plugin's hooks then
 redirect AskUserQuestion, and a turn ending on a question, to the AI PM:
 
 ```bash
@@ -116,16 +116,10 @@ never the AI PM's: sign-ins (never type a password), every `CONFIRM_REQUIRED (d_
 AskUserQuestion per id, with the id in the question), Zen's planning questions and plan approval (the Zen planning
 window), credentials, and anything irreversible.
 
-**Stage 1: the skill's own gates.** `poc-solution-to-prototype` asks its **Phase 0 intake round** and its
-**Gate A · Problem** itself, in the chat: both go to the person (the autopilot flag is created only after Gate A is
-answered). From there, the skill's **Gate B · Solution**, **Gate C · First journey** and its step-23 theme check
-("get a yes on primary, sidebar and AI colour") go to the AI PM in resolve mode, `stage: prototype`: the question is
-the gate's own question, the artifacts are the gate's compact page, its ticked checklists
-(`references/step-checklists.md`) and the working files (`raw-asks.md`, `glossary.md`, `decision-log.md`, `brd.md`,
-the hero journey). The AI PM's `DECIDE` is the confirmation the skill waits for (log it in `decision-log.md` as
-"AI PM, Gate B" / "AI PM, Gate C" with the reason); its `SEND_BACK` lines are reworked before going on; only its `ASK_HUMAN` reaches the
-person. The skill's "Unattended run → stop at Gate B" rule does not apply: the AI PM's decision counts as confirmed.
-At Gate C the skill's critique round still runs first.
+**Stage 1: the skill's own gates.** `poc-solution-to-prototype` runs exactly as written, without the autopilot
+flag: its **Phase 0 intake round**, **Gate A · Problem**, **Gate B · Solution**, its step-23 theme check ("get a yes on
+primary, sidebar and AI colour") and **Gate C · First journey** all go to the person in the chat. Log each answer in
+`decision-log.md` and `context-log.md`. Its "Unattended run" rule stays as the skill defines it.
 
 When you hand work to helper agents or background jobs and have nothing else to do, create
 `.poc-prototype/waiting` beside the autopilot flag and end the turn (you are told when each finishes); never poll in a
@@ -142,7 +136,7 @@ request_id: <slug>-<stage>-<n>
 workspace: <abs workspace path>
 work_id: <slug>
 mode: review | resolve
-stage: build | collaterals          # resolve also: prototype (the skill's Gates B and C)
+stage: build | collaterals          # resolve also: prototype (only if the skill raises a question between its gates)
 round: 1 | 2 | 3
 owner: the person running POC Prototype
 audience: { who: <the buyer and the room, from 01-prototype/brd.md>, stakes: low }
@@ -171,8 +165,8 @@ states, interactions and the client's Orbit ES theme); the **Requirement Gatheri
 
 Remove the autopilot flag, then:
 1. In a few lines: what the stage produced (send the files in the chat, with their saved paths), the check summary
-   (G1: the BRD's counts, the person's Gate A answer and the AI PM's Gate B decision; G2: the skill's final-check result, review-loop
-   scores and the AI PM's Gate C decision; G3 and G4: the AI PM gate summary from
+   (G1: the BRD's counts and the Gate A and B answers; G2: the skill's final-check result, review-loop
+   scores and the Gate C feedback applied; G3 and G4: the AI PM gate summary from
    `python3 "$R/lessons.py" gate <workspace> <stage>` — verdict, rounds, rulings, assumptions, anything open), and
    anything still failing.
 2. AskUserQuestion: **Approve and continue to <next stage>** (G4: **Approve and finish**) / **Request changes** (they
@@ -214,25 +208,25 @@ Remove the autopilot flag, then:
   the asks live) and the working folder `<workspace>/01-prototype/` (every working file it names is created there;
   its `build/` too). Tell it the run stops after Phase 6 for the BRD gate, then continues with Phase 7.
 - Phase 0 intake goes to the person (one question round). Phase 1 reads every linked Slack thread, Gmail thread,
-  Drive file and meeting note in full into `raw-asks.md`; then the problem and **Gate A** (the person, in the chat).
-  Then create the autopilot flag: the solution and structure, **Gate B** (AI PM), data and behaviour, and the BRD (`brd.md`, structure from
+  Drive file and meeting note in full into `raw-asks.md`; then the problem and **Gate A**, the solution and
+  structure and **Gate B** (both the person, in the chat), data and behaviour, and the BRD (`brd.md`, structure from
   `references/brd-template.md`).
-- **G1 · BRD.** Remove the autopilot flag. Send `brd.md` in the chat (as a file, or a doc where the session offers
+- **G1 · BRD.** Send `brd.md` in the chat (as a file, or a doc where the session offers
   one). Show: the problem in three lines, the 2–3 solutions and the hero journey, the counts (screens, objects,
-  automations, agents, connectors), the Gate A answer and the AI PM's Gate B decision (one line, with the reason), and the
+  automations, agents, connectors), the Gate A and Gate B answers (one line each), and the
   open assumptions. Ask: **Approve the BRD and build the HTML prototype** / **Request changes**. Changes → the
   decision log first, then `brd.md`, then G1 again.
 
 ## 1b · HTML prototype (poc-solution-to-prototype, Phase 7)
 
-- Create the autopilot flag. The skill continues from Phase 7 on the approved BRD: the client's Orbit ES theme
-  (step 23; the theme check goes to the AI PM), the hero journey, **Gate C** (critique round, then the AI PM), the
+- The skill continues from Phase 7 on the approved BRD: the client's Orbit ES theme (step 23, the person approves
+  the theme), the hero journey, **Gate C** (critique round, then the person clicks through and reacts), the
   rest of the screens, the review loop, and the independent final check by a separate agent, until it is clean.
 - **Its "publish it as the artifact" and step 27 "Deliver"** are replaced here: save the built prototype as
   `01-prototype/<slug>-prototype.html` and show it in the chat (as a file, or an artifact where the session offers
   one). Nothing goes to Orbit.
-- **G2 · HTML.** Remove the autopilot flag. Show the prototype, the hero journey to click through, the final-check
-  result, the review-loop scores per screen, the AI PM's Gate C decision and any open assumptions (one line each).
+- **G2 · HTML.** Show the prototype, the hero journey to click through, the final-check
+  result, the review-loop scores per screen, the Gate C feedback and how it was applied, and any open assumptions (one line each).
   Ask: **Approve the prototype and build it with UnifyApps Headless** / **Request changes**. Changes → the skill's
   "When the person gives feedback later" (decision log first, `brd.md` too when the change alters the scope, then the
   build, then the final check again), then G2 again.
