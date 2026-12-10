@@ -1,0 +1,10 @@
+{
+  "name": "poc-prototype",
+  "version": "1.7.0",
+  "description": "Take a client's raw asks to a detailed BRD and a working, presenter-ready HTML prototype on the client's Orbit ES design system, with three review gates. Everything stays in the Claude chat; no Orbit write-back.",
+  "author": {
+    "name": "UnifyApps Solutions"
+  },
+  "repository": "https://github.com/shubhankargarg-lang/poc-prototype",
+  "keywords": ["unifyapps", "poc", "prototype", "brd", "orbit-es", "design-system"]
+}
